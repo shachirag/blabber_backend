@@ -17,11 +17,13 @@ type TeacherModel struct {
 	ProfileImage string             `json:"profileImage"`
 	Email        string             `json:"email"`
 	Phone        Phone              `json:"phone"`
+	Role         string             `json:"role"`
 }
 type Phone struct {
 	DialCode string `json:"dialCode"`
 	Number   string `json:"number"`
 }
+
 func TeacherEntityToModel(entity *teacherEntity.Teacher) *TeacherModel {
 	return &TeacherModel{
 		ID:           entity.ID,
@@ -36,5 +38,6 @@ func TeacherEntityToModel(entity *teacherEntity.Teacher) *TeacherModel {
 			DialCode: entity.Phone.DialCode,
 			Number:   entity.Phone.Number,
 		},
+		Role: "teacher",
 	}
 }

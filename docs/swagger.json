@@ -1,0 +1,1358 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "blabber Backend (in GoLang)",
+        "title": "blabber",
+        "contact": {
+            "name": "blabber"
+        },
+        "license": {
+            "name": "MIT"
+        },
+        "version": "0.0.1"
+    },
+    "host": "https://5drz7jg9-5050.inc1.devtunnels.ms/",
+    "basePath": "/",
+    "paths": {
+        "/api/login": {
+            "post": {
+                "description": "Login a teacher or student by phone number and send OTP",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "authentication"
+                ],
+                "summary": "Teacher Login",
+                "parameters": [
+                    {
+                        "description": "Login request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginReqModel"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP sent successfully",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                        }
+                    },
+                    "400": {
+                        "description": "Phone number not found",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                        }
+                    },
+                    "404": {
+                        "description": "Error while parsing request body",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error during login",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/add-class": {
+            "post": {
+                "description": "Add Classes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json",
+                    "application/json"
+                ],
+                "tags": [
+                    "adteacher"
+                ],
+                "summary": "Add Classes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add class",
+                        "name": "teacher",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassReqModel"
+                        }
+                    },
+                    {
+                        "type": "file",
+                        "description": "classIcon",
+                        "name": "classIcon",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/add-task": {
+            "post": {
+                "description": "Add Classes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json",
+                    "application/json"
+                ],
+                "tags": [
+                    "add task"
+                ],
+                "summary": "Add task",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add task",
+                        "name": "teacher",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskReqModel"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/delete-class/{id}": {
+            "delete": {
+                "description": "delete class",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "delete class",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "class ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_classes_delete.DeleteClassResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/delete-task/{id}": {
+            "delete": {
+                "description": "delete task",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "delete task",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "task ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/get-students": {
+            "get": {
+                "description": "students listing",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "students listing",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page no. to fetch the products for 1",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit of products to fetch is 15",
+                        "name": "perPage",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/get-teacher-data/{teacherId}": {
+            "get": {
+                "description": "teacher data",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "teacher data",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "teacher ID",
+                        "name": "teacherId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP sent successfully",
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/update-class/{id}": {
+            "put": {
+                "description": "Update class",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "Update class",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "class ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Update class",
+                        "name": "teacher",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassReqModel"
+                        }
+                    },
+                    {
+                        "type": "file",
+                        "description": "new class icon",
+                        "name": "newClassIcon",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/update-task/{id}": {
+            "put": {
+                "description": "Update task",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "Update task",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "task ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Update task",
+                        "name": "teacher",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_task_update.EditTaskReqModel"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_task_update.EditTaskResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/verifyOtp": {
+            "post": {
+                "description": "verify otp for login",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "authentication"
+                ],
+                "summary": "Teacher verify otp",
+                "parameters": [
+                    {
+                        "description": "Login request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OTP sent successfully",
+                        "schema": {
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "blabber_controller_handler_commonModel.Phone": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_commonModel.StudentModel": {
+            "type": "object",
+            "properties": {
+                "_id": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "phone": {
+                    "$ref": "#/definitions/blabber_controller_handler_commonModel.Phone"
+                },
+                "profileImage": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_commonModel.TeacherModel": {
+            "type": "object",
+            "properties": {
+                "_id": {
+                    "type": "string"
+                },
+                "academy": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "firstName": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                },
+                "phone": {
+                    "$ref": "#/definitions/blabber_controller_handler_commonModel.Phone"
+                },
+                "profileImage": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_add.AddClassReqModel": {
+            "type": "object",
+            "properties": {
+                "className": {
+                    "type": "string"
+                },
+                "grade": {
+                    "type": "string"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.Students"
+                    }
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_add.AddClassResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_add.Students": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_delete.DeleteClassResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_studentsListing.GetStudentRes": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/blabber_controller_handler_teacher_classes_studentsListing.StudentsPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_studentsListing.StudentsPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentRes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_update.EditClassReqModel": {
+            "type": "object",
+            "properties": {
+                "className": {
+                    "type": "string"
+                },
+                "grade": {
+                    "type": "string"
+                },
+                "oldClassIcon": {
+                    "type": "string"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.Students"
+                    }
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_update.EditClassResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_classes_update.Students": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_getTeacherDetailsById.ClassDetails": {
+            "type": "object",
+            "properties": {
+                "activeTask": {
+                    "type": "integer"
+                },
+                "classImage": {
+                    "type": "string"
+                },
+                "className": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "studentDetails": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.StudentDetails"
+                    }
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes": {
+            "type": "object",
+            "properties": {
+                "TeacherResModel": {
+                    "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.TeacherResModel"
+                },
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_getTeacherDetailsById.StudentDetails": {
+            "type": "object",
+            "properties": {
+                "fisrtName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_getTeacherDetailsById.TeacherResModel": {
+            "type": "object",
+            "properties": {
+                "academyName": {
+                    "type": "string"
+                },
+                "classDetails": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.ClassDetails"
+                    }
+                },
+                "totalClasses": {
+                    "type": "integer"
+                },
+                "totalStudents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_add.AddTaskReqModel": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "string"
+                },
+                "classId": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "string"
+                },
+                "taskName": {
+                    "type": "string"
+                },
+                "vocabulary": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_add.AddTaskResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_delete.DeleteTaskResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_update.EditTaskReqModel": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "string"
+                },
+                "classId": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "string"
+                },
+                "taskName": {
+                    "type": "string"
+                },
+                "vocabulary": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_update.EditTaskResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "otp": {
+                    "type": "string"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel": {
+            "type": "object",
+            "properties": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "response": {
+                    "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.response"
+                },
+                "status": {
+                    "type": "boolean"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_teacherAuth_verifyOtp.response": {
+            "type": "object",
+            "properties": {
+                "studentResponse": {
+                    "$ref": "#/definitions/blabber_controller_handler_commonModel.StudentModel"
+                },
+                "teacherResponse": {
+                    "$ref": "#/definitions/blabber_controller_handler_commonModel.TeacherModel"
+                }
+            }
+        },
+        "handler_teacher_classes_add.AddClassReqModel": {
+            "type": "object",
+            "properties": {
+                "className": {
+                    "type": "string"
+                },
+                "grade": {
+                    "type": "string"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler_teacher_classes_add.Students"
+                    }
+                }
+            }
+        },
+        "handler_teacher_classes_add.AddClassResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_classes_add.Students": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_classes_delete.DeleteClassResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_classes_studentsListing.GetStudentRes": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_classes_studentsListing.GetStudentsPaginationRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/handler_teacher_classes_studentsListing.StudentsPaginationResponse"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_classes_studentsListing.StudentsPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler_teacher_classes_studentsListing.GetStudentRes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handler_teacher_classes_update.EditClassReqModel": {
+            "type": "object",
+            "properties": {
+                "className": {
+                    "type": "string"
+                },
+                "grade": {
+                    "type": "string"
+                },
+                "oldClassIcon": {
+                    "type": "string"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler_teacher_classes_update.Students"
+                    }
+                }
+            }
+        },
+        "handler_teacher_classes_update.EditClassResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_classes_update.Students": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_getTeacherDetailsById.ClassDetails": {
+            "type": "object",
+            "properties": {
+                "activeTask": {
+                    "type": "integer"
+                },
+                "classImage": {
+                    "type": "string"
+                },
+                "className": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "studentDetails": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler_teacher_getTeacherDetailsById.StudentDetails"
+                    }
+                }
+            }
+        },
+        "handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes": {
+            "type": "object",
+            "properties": {
+                "TeacherResModel": {
+                    "$ref": "#/definitions/handler_teacher_getTeacherDetailsById.TeacherResModel"
+                },
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_getTeacherDetailsById.StudentDetails": {
+            "type": "object",
+            "properties": {
+                "fisrtName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_getTeacherDetailsById.TeacherResModel": {
+            "type": "object",
+            "properties": {
+                "academyName": {
+                    "type": "string"
+                },
+                "classDetails": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler_teacher_getTeacherDetailsById.ClassDetails"
+                    }
+                },
+                "totalClasses": {
+                    "type": "integer"
+                },
+                "totalStudents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handler_teacher_task_add.AddTaskReqModel": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "string"
+                },
+                "classId": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "string"
+                },
+                "taskName": {
+                    "type": "string"
+                },
+                "vocabulary": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler_teacher_task_add.AddTaskResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_task_delete.DeleteTaskResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_task_update.EditTaskReqModel": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "string"
+                },
+                "classId": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "string"
+                },
+                "taskName": {
+                    "type": "string"
+                },
+                "vocabulary": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "handler_teacher_task_update.EditTaskResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_teacherAuth_login.TeacherLoginReqModel": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_teacherAuth_login.TeacherLoginResModel": {
+            "type": "object",
+            "properties": {
+                "devmessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "otp": {
+                    "type": "string"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel": {
+            "type": "object",
+            "properties": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "response": {
+                    "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.response"
+                },
+                "status": {
+                    "type": "boolean"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler_teacher_teacherAuth_verifyOtp.response": {
+            "type": "object",
+            "properties": {
+                "studentResponse": {
+                    "$ref": "#/definitions/blabber_controller_handler_commonModel.StudentModel"
+                },
+                "teacherResponse": {
+                    "$ref": "#/definitions/blabber_controller_handler_commonModel.TeacherModel"
+                }
+            }
+        }
+    }
+}

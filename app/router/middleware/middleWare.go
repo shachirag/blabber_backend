@@ -7,9 +7,11 @@ import (
 )
 
 type CustomerMiddlwareDto struct {
-	CustomerId primitive.ObjectID `json:"customerId"`
-	Email      string             `json:"email"`
-	Role       string             `json:"role"`
+	CustomerId  primitive.ObjectID `json:"customerId"`
+	Email       string             `json:"email"`
+	DialCode    string             `json:"dialCode"`
+	PhoneNumber string             `json:"phoneNumber"`
+	Role        string             `json:"role"`
 }
 
 type ResponseDto struct {
@@ -29,11 +31,15 @@ func SetCustomerMiddlewareData(c *fiber.Ctx) (*CustomerMiddlwareDto, error) {
 
 	role := claims["role"].(string)
 	email := claims["email"].(string)
+	dailCode := claims["dialCode"].(string)
+	phoneNumber := claims["phoneNumber"].(string)
 
 	customerMiddlwareDto := CustomerMiddlwareDto{
-		CustomerId: userId,
-		Email:      email,
-		Role:       role,
+		CustomerId:  userId,
+		Email:       email,
+		Role:        role,
+		PhoneNumber: phoneNumber,
+		DialCode:    dailCode,
 	}
 	c.Locals("CustomerMiddlwareDto", customerMiddlwareDto)
 	return &customerMiddlwareDto, nil

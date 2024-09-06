@@ -5,6 +5,8 @@ import (
 	teacherEntity "blabber/dataAccess/entity/teacher"
 	"blabber/utility"
 	"context"
+	"encoding/json"
+	"fmt"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -13,8 +15,9 @@ import (
 func GetTeacherByPhoneNumber(phoneNumber, dialCode string) (*teacherEntity.Teacher, error) {
 
 	teacherColl := dataSource.GetCollection("teacher")
-	// Define the filter to find the document with the given phone number and dial code
-	filter := bson.M{"phoneNumber": phoneNumber, "dialCode": dialCode}
+	filter := bson.M{"phone.number": phoneNumber, "phone.dialCode": dialCode}
+	abc, _ := json.Marshal(filter)
+	fmt.Println(string(abc))
 	teacherData := teacherEntity.Teacher{}
 	err := teacherColl.FindOne(context.Background(), filter).Decode(&teacherData)
 	if err != nil {

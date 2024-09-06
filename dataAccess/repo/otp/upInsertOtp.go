@@ -22,7 +22,6 @@ func UpInsertOtp(otpDetails otpEntity.OtpEntity) error {
 		"$set": otpDetails,
 	}
 	upsert := true
-	// Perform the insert operation
 	_, err := otpColl.UpdateOne(context.Background(), filter, update, &options.UpdateOptions{Upsert: &upsert})
 	if err != nil {
 		return errors.New("failed to insert OTP: " + err.Error())

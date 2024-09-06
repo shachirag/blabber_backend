@@ -9,14 +9,16 @@ type TeacherResModel struct {
 	ClassDetails  []ClassDetails `json:"classDetails"`
 }
 type ClassDetails struct {
-	ClassName      string           `json:"className"`
-	StudentDetails []StudentDetails `json:"studentDetails"`
-	ClassImage     string           `json:"classImage"`
-	ActiveTask     int              `json:"activeTask"`
+	Id             primitive.ObjectID `json:"id"`
+	ClassName      string             `json:"className"`
+	StudentDetails []StudentDetails   `json:"studentDetails"`
+	ClassImage     string             `json:"classImage"`
+	ActiveTask     int                `json:"activeTask"`
 }
 type StudentDetails struct {
-	Id   primitive.ObjectID `json:"id"`
-	Name string             `json:"name"`
+	Id        primitive.ObjectID `json:"id"`
+	FisrtName string             `json:"fisrtName"`
+	LastName  string             `json:"lastName"`
 }
 type GetTeacherDetailsByIdRes struct {
 	Status         bool             `json:"status"`

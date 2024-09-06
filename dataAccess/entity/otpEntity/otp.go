@@ -11,6 +11,6 @@ type OtpEntity struct {
 	UpdatedAt time.Time `bson:"updatedAt"`
 }
 type Phone struct {
-	DialCode string `json:"dialCode"`
-	Number   string `json:"number"`
+	DialCode string `bson:"dialCode"`
+	Number   string `bson:"number"`
 }

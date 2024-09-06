@@ -7,14 +7,14 @@ import (
 )
 
 type Phone struct {
-	DialCode string `bson:"dialCode" json:"dialCode"`
-	Number   string `bson:"number" json:"number"`
+	DialCode string `bson:"dialCode"`
+	Number   string `bson:"number"`
 }
 
 type Student struct {
 	ID           primitive.ObjectID `bson:"_id,omitempty"`
 	Email        string             `bson:"email"`
-	FirstName    string             `bson:"firstName"` 
+	FirstName    string             `bson:"firstName"`
 	LastName     string             `bson:"lastName"`
 	Phone        Phone              `bson:"phone"`
 	ProfileImage string             `bson:"profileImage"`

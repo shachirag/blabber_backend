@@ -1,24 +1,44 @@
 package task
 
 import (
+	"blabber/dataAccess/dataSource"
 	taskentity "blabber/dataAccess/entity/taskEntity"
+	"context"
 
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func GetAllActiveTaskByClassId(classId primitive.ObjectID) ([]*taskentity.Task, error) {
+func GetActiveTaskCountByClassIds(classIds []primitive.ObjectID) (map[primitive.ObjectID]int, error) {
+	taskColl := dataSource.GetCollection("task")
 
-	// teacherColl := dataSource.GetCollection("task")
-	// // Define the filter to find the document with the given phone number and dial code
-	// filter := bson.M{"classId": classId,status:"active"}
-	// taskData := taskentity.Task{}
-	// err := teacherColl.Find(context.Background(), filter).Decode(&taskData)
-	// if err != nil {
-	// 	if err == mongo.ErrNoDocuments {
-	// 		return nil, utility.ErrNotFound
-	// 	}
-	// 	return nil, err
-	// }
+	filter := bson.M{
+		"classId":    bson.M{"$in": classIds},
+		"taskStatus": "active",
+	}
 
-	return nil, nil
+	cursor, err := taskColl.Find(context.Background(), filter)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(context.Background())
+
+	result := make(map[primitive.ObjectID]int)
+
+	for cursor.Next(context.Background()) {
+		var task taskentity.Task
+
+		if err := cursor.Decode(&task); err != nil {
+			return nil, err
+		}
+
+		classId := task.ClassID
+		result[classId]++
+	}
+
+	if err := cursor.Err(); err != nil {
+		return nil, err
+	}
+
+	return result, nil
 }

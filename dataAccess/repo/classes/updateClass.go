@@ -1,0 +1,24 @@
+package classes
+
+import (
+	"blabber/dataAccess/dataSource"
+
+	"context"
+	"fmt"
+
+	"go.mongodb.org/mongo-driver/bson"
+)
+
+func UpdateClassInDB(filter bson.M, update bson.M) error {
+
+	updateRes, err := dataSource.GetCollection("classes").UpdateOne(context.Background(), filter, update)
+	if err != nil {
+		return fmt.Errorf("failed to update class data in MongoDB: %v", err)
+	}
+
+	if updateRes.MatchedCount == 0 {
+		return fmt.Errorf("no class found")
+	}
+
+	return nil
+}

@@ -1,0 +1,886 @@
+basePath: /
+definitions:
+  blabber_controller_handler_commonModel.Phone:
+    properties:
+      dialCode:
+        type: string
+      number:
+        type: string
+    type: object
+  blabber_controller_handler_commonModel.StudentModel:
+    properties:
+      _id:
+        type: string
+      createdAt:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      phone:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.Phone'
+      profileImage:
+        type: string
+      role:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  blabber_controller_handler_commonModel.TeacherModel:
+    properties:
+      _id:
+        type: string
+      academy:
+        type: string
+      createdAt:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      phone:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.Phone'
+      profileImage:
+        type: string
+      role:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_classes_add.AddClassReqModel:
+    properties:
+      className:
+        type: string
+      grade:
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.Students'
+        type: array
+    type: object
+  blabber_controller_handler_teacher_classes_add.AddClassResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_classes_add.Students:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_classes_delete.DeleteClassResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_classes_studentsListing.GetStudentRes:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.StudentsPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_classes_studentsListing.StudentsPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      students:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  blabber_controller_handler_teacher_classes_update.EditClassReqModel:
+    properties:
+      className:
+        type: string
+      grade:
+        type: string
+      oldClassIcon:
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.Students'
+        type: array
+    type: object
+  blabber_controller_handler_teacher_classes_update.EditClassResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_classes_update.Students:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_getTeacherDetailsById.ClassDetails:
+    properties:
+      activeTask:
+        type: integer
+      classImage:
+        type: string
+      className:
+        type: string
+      id:
+        type: string
+      studentDetails:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.StudentDetails'
+        type: array
+    type: object
+  blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes:
+    properties:
+      TeacherResModel:
+        $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.TeacherResModel'
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_getTeacherDetailsById.StudentDetails:
+    properties:
+      fisrtName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_getTeacherDetailsById.TeacherResModel:
+    properties:
+      academyName:
+        type: string
+      classDetails:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.ClassDetails'
+        type: array
+      totalClasses:
+        type: integer
+      totalStudents:
+        type: integer
+    type: object
+  blabber_controller_handler_teacher_task_add.AddTaskReqModel:
+    properties:
+      attributes:
+        type: string
+      classId:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      taskName:
+        type: string
+      vocabulary:
+        items:
+          type: string
+        type: array
+    type: object
+  blabber_controller_handler_teacher_task_add.AddTaskResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_task_delete.DeleteTaskResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_task_update.EditTaskReqModel:
+    properties:
+      attributes:
+        type: string
+      classId:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      taskName:
+        type: string
+      vocabulary:
+        items:
+          type: string
+        type: array
+    type: object
+  blabber_controller_handler_teacher_task_update.EditTaskResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel:
+    properties:
+      dialCode:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+      token:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel:
+    properties:
+      dialCode:
+        type: string
+      otp:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      response:
+        $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.response'
+      status:
+        type: boolean
+      token:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_teacherAuth_verifyOtp.response:
+    properties:
+      studentResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.StudentModel'
+      teacherResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.TeacherModel'
+    type: object
+  handler_teacher_classes_add.AddClassReqModel:
+    properties:
+      className:
+        type: string
+      grade:
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/handler_teacher_classes_add.Students'
+        type: array
+    type: object
+  handler_teacher_classes_add.AddClassResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_classes_add.Students:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+  handler_teacher_classes_delete.DeleteClassResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_classes_studentsListing.GetStudentRes:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+  handler_teacher_classes_studentsListing.GetStudentsPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/handler_teacher_classes_studentsListing.StudentsPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_classes_studentsListing.StudentsPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      students:
+        items:
+          $ref: '#/definitions/handler_teacher_classes_studentsListing.GetStudentRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  handler_teacher_classes_update.EditClassReqModel:
+    properties:
+      className:
+        type: string
+      grade:
+        type: string
+      oldClassIcon:
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/handler_teacher_classes_update.Students'
+        type: array
+    type: object
+  handler_teacher_classes_update.EditClassResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_classes_update.Students:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+  handler_teacher_getTeacherDetailsById.ClassDetails:
+    properties:
+      activeTask:
+        type: integer
+      classImage:
+        type: string
+      className:
+        type: string
+      id:
+        type: string
+      studentDetails:
+        items:
+          $ref: '#/definitions/handler_teacher_getTeacherDetailsById.StudentDetails'
+        type: array
+    type: object
+  handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes:
+    properties:
+      TeacherResModel:
+        $ref: '#/definitions/handler_teacher_getTeacherDetailsById.TeacherResModel'
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_getTeacherDetailsById.StudentDetails:
+    properties:
+      fisrtName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+    type: object
+  handler_teacher_getTeacherDetailsById.TeacherResModel:
+    properties:
+      academyName:
+        type: string
+      classDetails:
+        items:
+          $ref: '#/definitions/handler_teacher_getTeacherDetailsById.ClassDetails'
+        type: array
+      totalClasses:
+        type: integer
+      totalStudents:
+        type: integer
+    type: object
+  handler_teacher_task_add.AddTaskReqModel:
+    properties:
+      attributes:
+        type: string
+      classId:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      taskName:
+        type: string
+      vocabulary:
+        items:
+          type: string
+        type: array
+    type: object
+  handler_teacher_task_add.AddTaskResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_task_delete.DeleteTaskResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_task_update.EditTaskReqModel:
+    properties:
+      attributes:
+        type: string
+      classId:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      taskName:
+        type: string
+      vocabulary:
+        items:
+          type: string
+        type: array
+    type: object
+  handler_teacher_task_update.EditTaskResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_teacherAuth_login.TeacherLoginReqModel:
+    properties:
+      dialCode:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  handler_teacher_teacherAuth_login.TeacherLoginResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+      token:
+        type: string
+    type: object
+  handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel:
+    properties:
+      dialCode:
+        type: string
+      otp:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      response:
+        $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.response'
+      status:
+        type: boolean
+      token:
+        type: string
+    type: object
+  handler_teacher_teacherAuth_verifyOtp.response:
+    properties:
+      studentResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.StudentModel'
+      teacherResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.TeacherModel'
+    type: object
+host: https://5drz7jg9-5050.inc1.devtunnels.ms/
+info:
+  contact:
+    name: blabber
+  description: blabber Backend (in GoLang)
+  license:
+    name: MIT
+  title: blabber
+  version: 0.0.1
+paths:
+  /api/login:
+    post:
+      consumes:
+      - application/json
+      description: Login a teacher or student by phone number and send OTP
+      parameters:
+      - description: Login request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginReqModel'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP sent successfully
+          schema:
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+        "400":
+          description: Phone number not found
+          schema:
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+        "404":
+          description: Error while parsing request body
+          schema:
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+        "500":
+          description: Internal server error during login
+          schema:
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+      summary: Teacher Login
+      tags:
+      - authentication
+  /api/teacher/add-class:
+    post:
+      consumes:
+      - application/json
+      description: Add Classes
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add class
+        in: body
+        name: teacher
+        required: true
+        schema:
+          $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassReqModel'
+      - description: classIcon
+        in: formData
+        name: classIcon
+        type: file
+      produces:
+      - application/json
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel'
+      summary: Add Classes
+      tags:
+      - adteacher
+  /api/teacher/add-task:
+    post:
+      consumes:
+      - application/json
+      description: Add Classes
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add task
+        in: body
+        name: teacher
+        required: true
+        schema:
+          $ref: '#/definitions/handler_teacher_task_add.AddTaskReqModel'
+      produces:
+      - application/json
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler_teacher_task_add.AddTaskResModel'
+      summary: Add task
+      tags:
+      - add task
+  /api/teacher/delete-class/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: delete class
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: class ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler_teacher_classes_delete.DeleteClassResModel'
+      summary: delete class
+      tags:
+      - teacher
+  /api/teacher/delete-task/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: delete task
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel'
+      summary: delete task
+      tags:
+      - teacher
+  /api/teacher/get-students:
+    get:
+      consumes:
+      - application/json
+      description: students listing
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
+      summary: students listing
+      tags:
+      - teacher
+  /api/teacher/get-teacher-data/{teacherId}:
+    get:
+      consumes:
+      - application/json
+      description: teacher data
+      parameters:
+      - description: teacher ID
+        in: path
+        name: teacherId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP sent successfully
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
+      summary: teacher data
+      tags:
+      - teacher
+  /api/teacher/update-class/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Update class
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: class ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update class
+        in: body
+        name: teacher
+        required: true
+        schema:
+          $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassReqModel'
+      - description: new class icon
+        in: formData
+        name: newClassIcon
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel'
+      summary: Update class
+      tags:
+      - teacher
+  /api/teacher/update-task/{id}:
+    put:
+      consumes:
+      - application/json
+      description: Update task
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update task
+        in: body
+        name: teacher
+        required: true
+        schema:
+          $ref: '#/definitions/handler_teacher_task_update.EditTaskReqModel'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler_teacher_task_update.EditTaskResModel'
+      summary: Update task
+      tags:
+      - teacher
+  /api/verifyOtp:
+    post:
+      consumes:
+      - application/json
+      description: verify otp for login
+      parameters:
+      - description: Login request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OTP sent successfully
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
+      summary: Teacher verify otp
+      tags:
+      - authentication
+swagger: "2.0"

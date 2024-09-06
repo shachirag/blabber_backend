@@ -7,13 +7,15 @@ import (
 )
 
 type Task struct {
-	ID         primitive.ObjectID `bson:"_id,omitempty"`
-	Attributes []string           `bson:"attributes"`
+	ID         primitive.ObjectID `bson:"_id"`
+	Attributes string             `bson:"attributes"`
 	ClassID    primitive.ObjectID `bson:"classId"`
 	CreatedAt  time.Time          `bson:"createdAt"`
 	DueDate    time.Time          `bson:"dueDate"`
+	TeacherId  primitive.ObjectID `bson:"teacherId"`
 	Duration   string             `bson:"duration"`
 	Name       string             `bson:"name"`
+	IsDeleted  bool               `bson:"isDeleted"`
 	UpdatedAt  time.Time          `bson:"updatedAt"`
 	Vocab      []string           `bson:"vocab"`
 	TaskStatus string             `bson:"taskStatus"`

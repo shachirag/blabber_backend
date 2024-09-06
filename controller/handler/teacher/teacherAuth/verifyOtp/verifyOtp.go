@@ -2,72 +2,141 @@ package verifyOtp
 
 import (
 	commonModels "blabber/controller/handler/commonModel"
+	studentEntity "blabber/dataAccess/entity/studentEntity"
+	teacherEntity "blabber/dataAccess/entity/teacher"
 	"blabber/dataAccess/repo/otp"
+	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
+	"os"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
+	jtoken "github.com/golang-jwt/jwt/v4"
 )
 
-func VerifyTeacherOtp(c *fiber.Ctx) error {
+// Teacher Teacher verify otp
+// @Summary Teacher verify otp
+// @Description verify otp for login
+// @Tags authentication
+// @Accept  json
+// @Produce  json
+// @Param request body TeacherLoginVerifyReqModel true "Login request"
+// @Success 200 {object} TeacherVerifyResModel "OTP sent successfully"
+// @Router /api/verifyOtp [post]
+func VerifyOtp(c *fiber.Ctx) error {
 	var request TeacherLoginVerifyReqModel
-	// Parsing the request body
 	err := utility.BodyParser(c, &request)
 	if err != nil {
-		return c.Status(400).JSON(TeacherVerifyResModel{
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
 			Status:         false,
-			DevMessage:     "parsing error " + err.Error(),
+			DevMessage:     "Parsing error: " + err.Error(),
 			DisplayMessage: "Invalid Request!",
 		})
 	}
 
 	err = request.validation()
 	if err != nil {
-		return c.Status(500).JSON(TeacherVerifyResModel{
+		return c.Status(fiber.StatusInternalServerError).JSON(TeacherVerifyResModel{
 			Status:         false,
 			DevMessage:     err.Error(),
 			DisplayMessage: err.Error(),
 		})
 	}
 
-	// Fetch otp using phone number
 	otpEntity, err := otp.GetOtpByPhoneNumber(request.DialCode, request.PhoneNumber)
 	if err != nil {
-		return c.Status(400).JSON(TeacherVerifyResModel{
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
 			Status:         false,
-			DevMessage:     "OTP not found " + err.Error(),
-			DisplayMessage: "there's an issue while verifying otp!",
+			DevMessage:     "OTP not found: " + err.Error(),
+			DisplayMessage: "There's an issue while verifying OTP!",
 		})
 	}
-	// Check if the provided OTP matches the one in the database
+
 	if request.Otp != otpEntity.OTP {
-		return c.Status(400).JSON(TeacherVerifyResModel{
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
 			Status:         false,
 			DevMessage:     "OTP mismatch. Please try again.",
 			DisplayMessage: "OTP mismatch. Please try again.",
 		})
 	}
+
 	var (
 		finalResponse response
+		teacherEntity *teacherEntity.Teacher
+		studentEntity *studentEntity.Student
 	)
+
 	if request.Role == "teacher" {
-		teacherEntity, err := teacher.GetTeacherByPhoneNumber(request.DialCode, request.PhoneNumber)
+		teacherEntity, err = teacher.GetTeacherByPhoneNumber(request.PhoneNumber, request.DialCode)
 		if err != nil {
-			return c.Status(400).JSON(TeacherVerifyResModel{
+			return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
 				Status:         false,
-				DevMessage:     "no user found" + err.Error(),
-				DisplayMessage: "there's an issue while verifying otp!",
+				DevMessage:     "No teacher found: " + err.Error(),
+				DisplayMessage: "There's an issue while verifying OTP!",
 			})
 		}
-		finalResponse.TeacherResponse = commonModels.TeacherEntityToModel(teacherEntity)
+		finalResponse = response{
+			TeacherResponse: commonModels.TeacherEntityToModel(teacherEntity),
+			StudentResponse: nil,
+		}
+	} else if request.Role == "student" {
+		studentEntity, err = student.GetStudentByPhoneNumber(request.PhoneNumber, request.DialCode)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "No student found: " + err.Error(),
+				DisplayMessage: "There's an issue while verifying OTP!",
+			})
+		}
+		finalResponse = response{
+			TeacherResponse: nil,
+			StudentResponse: commonModels.StudentEntityToModel(studentEntity),
+		}
+	} else {
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+			Status:         false,
+			DevMessage:     "Invalid role",
+			DisplayMessage: "Invalid role specified!",
+		})
+	}
+
+	_secret := os.Getenv("JWT_SECRET_KEY")
+	month := (time.Hour * 24) * 30
+	claims := jtoken.MapClaims{}
+
+	if request.Role == "teacher" {
+		claims["_id"] = teacherEntity.ID
+		claims["email"] = teacherEntity.Email
+		claims["dialCode"] = teacherEntity.Phone.DialCode
+		claims["phoneNumber"] = teacherEntity.Phone.Number
+		claims["role"] = request.Role
+		claims["exp"] = time.Now().Add(month * 6).Unix()
+	} else if request.Role == "student" {
+		claims["_id"] = studentEntity.ID
+		claims["email"] = studentEntity.Email
+		claims["dialCode"] = studentEntity.Phone.DialCode
+		claims["phoneNumber"] = studentEntity.Phone.Number
+		claims["role"] = request.Role
+		claims["exp"] = time.Now().Add(month * 6).Unix()
+	}
+
+	token := jtoken.NewWithClaims(jtoken.SigningMethodHS256, claims)
+	_token, err := token.SignedString([]byte(_secret))
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+			Status:         false,
+			DevMessage:     "Token generation failed: " + err.Error(),
+			DisplayMessage: "Token generation failed",
+		})
 	}
 
 	response := TeacherVerifyResModel{
 		Status:         true,
 		DevMessage:     "OTP verified successfully!",
-		DisplayMessage: "OTP verified successfully!",
+		DisplayMessage: "Successfully logged in",
 		Response:       finalResponse,
-		// Token:          &token,
+		Token:          _token,
 	}
 	return c.Status(fiber.StatusAccepted).JSON(response)
 }

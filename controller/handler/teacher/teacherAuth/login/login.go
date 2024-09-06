@@ -3,6 +3,7 @@ package teacherAuth
 import (
 	"blabber/dataAccess/repo/otp"
 	"blabber/dataAccess/repo/teacher"
+	"blabber/dataAccess/repo/student" 
 	"blabber/utility"
 
 	"github.com/gofiber/fiber/v2"
@@ -10,64 +11,90 @@ import (
 
 // TeacherLogin godoc
 // @Summary Teacher Login
-// @Description Login a teacher by phone number and send OTP
-// @Tags teacher
+// @Description Login a teacher or student by phone number and send OTP
+// @Tags authentication
 // @Accept  json
 // @Produce  json
-// @Param request body TeacherLoginReqModel true "Teacher login request"
+// @Param request body TeacherLoginReqModel true "Login request"
 // @Success 200 {object} TeacherLoginResModel "OTP sent successfully"
-// @Failure 400 {object} TeacherLoginResModel "Phone number already taken"
+// @Failure 400 {object} TeacherLoginResModel "Phone number not found"
 // @Failure 404 {object} TeacherLoginResModel "Error while parsing request body"
 // @Failure 500 {object} TeacherLoginResModel "Internal server error during login"
-// @Router /api/teacher/login [post]
-func TeacherLogin(c *fiber.Ctx) error {
+// @Router /api/login [post]
+func Login(c *fiber.Ctx) error {
 	var request TeacherLoginReqModel
 	err := utility.BodyParser(c, &request)
 	if err != nil {
-		return c.Status(404).JSON(TeacherLoginResModel{
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherLoginResModel{
 			Status:         false,
-			DevMessage:     "error while https://h2r3dnuica.us-east-1.awsapprunner.comparsing body: " + err.Error(),
+			DevMessage:     "Error while parsing body: " + err.Error(),
 			DisplayMessage: "Invalid Request",
 		})
 	}
 
+	var userFound bool
+
 	if request.Role == "teacher" {
-
-		phoneExists, err := teacher.GetTeacherByPhoneNumber(request.PhoneNumber, request.DialCode)
+		_, err := teacher.GetTeacherByPhoneNumber(request.PhoneNumber, request.DialCode)
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
-				Status:         false,
-				DevMessage:     "Error retrieving hashed password: " + err.Error(),
-				DisplayMessage: "there's an issue while verifying credentials!",
-			})
-		}
-		if phoneExists != nil {
-
-			if phoneExists.Phone.DialCode == request.DialCode && phoneExists.Phone.Number == request.PhoneNumber {
-				return c.Status(fiber.StatusBadRequest).JSON(TeacherLoginResModel{
+			if err == utility.ErrNotFound {
+				userFound = false
+			} else {
+				return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
 					Status:         false,
-					DevMessage:     "Phone number: " + request.DialCode + " is already taken",
-					DisplayMessage: "Phone number: " + request.PhoneNumber + " is already taken",
+					DevMessage:     "Error retrieving phone number: " + err.Error(),
+					DisplayMessage: "There's an issue while verifying credentials!",
 				})
 			}
+		} else {
+			userFound = true
 		}
-		fourDigitotp := "1111"
-		res := request.ConvertTeacherLoginReqModelToEntity(fourDigitotp)
+	} else if request.Role == "student" {
+		_, err := student.GetStudentByPhoneNumber(request.PhoneNumber, request.DialCode)
+		if err != nil {
+			if err == utility.ErrNotFound {
+				userFound = false
+			} else {
+				return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
+					Status:         false,
+					DevMessage:     "Error retrieving phone number: " + err.Error(),
+					DisplayMessage: "There's an issue while verifying credentials!",
+				})
+			}
+		} else {
+			userFound = true
+		}
+	} else {
+		return c.Status(fiber.StatusBadRequest).JSON(TeacherLoginResModel{
+			Status:         false,
+			DevMessage:     "Invalid role",
+			DisplayMessage: "Invalid role specified!",
+		})
+	}
+
+	if userFound {
+		fourDigitOtp := "1111"
+		res := request.ConvertTeacherLoginReqModelToEntity(fourDigitOtp)
 
 		err = otp.UpInsertOtp(res)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
 				Status:         false,
-				DevMessage:     "Error inserting user: " + err.Error(),
-				DisplayMessage: "there's an issue while login!",
+				DevMessage:     "Error inserting OTP: " + err.Error(),
+				DisplayMessage: "There's an issue during login!",
 			})
 		}
 
+		return c.Status(fiber.StatusOK).JSON(TeacherLoginResModel{
+			Status:         true,
+			DevMessage:     "OTP sent successfully!",
+			DisplayMessage: "OTP sent successfully!",
+		})
 	}
 
-	return c.Status(fiber.StatusOK).JSON(TeacherLoginResModel{
-		Status:         true,
-		DevMessage:     "Otp sent successfully!",
-		DisplayMessage: "Otp sent successfully!",
+	return c.Status(fiber.StatusBadRequest).JSON(TeacherLoginResModel{
+		Status:         false,
+		DevMessage:     "Phone number not found",
+		DisplayMessage: "Phone number not registered!",
 	})
 }
