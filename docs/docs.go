@@ -132,7 +132,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassReqModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassReqModel"
                         }
                     },
                     {
@@ -146,7 +146,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel"
                         }
                     }
                 }
@@ -266,7 +266,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_delete.DeleteTaskResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel"
                         }
                     }
                 }
@@ -374,7 +374,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_listing.GetTasksPaginationRes"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes"
                         }
                     }
                 }
@@ -394,7 +394,46 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/task-detail": {
+            "get": {
+                "description": "Fetch task detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "Fetch task detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "taskId",
+                        "name": "taskId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes"
                         }
                     }
                 }
@@ -434,7 +473,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassReqModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassReqModel"
                         }
                     },
                     {
@@ -448,7 +487,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel"
                         }
                     }
                 }
@@ -481,7 +520,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileReqModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel"
                         }
                     },
                     {
@@ -495,7 +534,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel"
                         }
                     }
                 }
@@ -521,7 +560,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
                         }
                     }
                 ],
@@ -529,7 +568,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
                         }
                     }
                 }
@@ -970,6 +1009,58 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskDetail.TasksDetailResponse"
+                },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "blabber_controller_handler_teacher_task_taskDetail.TasksDetailResponse": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "taskStatus": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "vocab": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -1487,6 +1578,58 @@ const docTemplate = `{
                 },
                 "totalPages": {
                     "type": "integer"
+                }
+            }
+        },
+        "handler_teacher_task_taskDetail.GetTasksDetailRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/handler_teacher_task_taskDetail.TasksDetailResponse"
+                },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "handler_teacher_task_taskDetail.TasksDetailResponse": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "duration": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "taskStatus": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "vocab": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
