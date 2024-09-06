@@ -1,6 +1,7 @@
 package getTeacherDetailsByIdHandler
 
 import (
+	middleware "blabber/app/router/middleware"
 	class "blabber/dataAccess/repo/classes"
 	task "blabber/dataAccess/repo/task"
 	"blabber/dataAccess/repo/teacher"
@@ -14,30 +15,12 @@ import (
 // @Description teacher data
 // @Tags teacher
 // @Accept  json
-// @Produce  json
-// @Param teacherId path string true "teacher ID"
 // @Success 200 {object} GetTeacherDetailsByIdRes "OTP sent successfully"
-// @Router /api/teacher/get-teacher-data/{teacherId} [get]
+// @Router /api/teacher/get-teacher-data [get]
 func GetTeacherDetailById(c *fiber.Ctx) error {
-	teacherId := c.Params("teacherId")
-	if teacherId == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(GetTeacherDetailsByIdRes{
-			Status:         false,
-			DevMessage:     "Teacher ID is missing in the request",
-			DisplayMessage: "Invalid request!",
-		})
-	}
+	teacherData := middleware.GetCustomerMiddlewareData(c)
 
-	teacherObjID, err := primitive.ObjectIDFromHex(teacherId)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(GetTeacherDetailsByIdRes{
-			Status:         false,
-			DevMessage:     "Invalid teacher ID format",
-			DisplayMessage: "Invalid request!",
-		})
-	}
-
-	teacherDetails, err := teacher.GetTeacherById(teacherObjID)
+	teacherDetails, err := teacher.GetTeacherById(teacherData.CustomerId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(GetTeacherDetailsByIdRes{
 			Status:         false,
@@ -46,7 +29,7 @@ func GetTeacherDetailById(c *fiber.Ctx) error {
 		})
 	}
 
-	classDetails, err := class.GetAllClassesByTeacherId(teacherObjID)
+	classDetails, err := class.GetAllClassesByTeacherId(teacherData.CustomerId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(GetTeacherDetailsByIdRes{
 			Status:         false,

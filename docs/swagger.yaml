@@ -242,6 +242,47 @@ definitions:
       status:
         type: boolean
     type: object
+  blabber_controller_handler_teacher_task_listing.GetTaskRes:
+    properties:
+      attributes:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      vocab:
+        items:
+          type: string
+        type: array
+    type: object
+  blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/blabber_controller_handler_teacher_task_listing.TasksPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_teacher_task_listing.TasksPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      tasks:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_teacher_task_listing.GetTaskRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
   blabber_controller_handler_teacher_task_update.EditTaskReqModel:
     properties:
       attributes:
@@ -536,6 +577,47 @@ definitions:
       status:
         type: boolean
     type: object
+  handler_teacher_task_listing.GetTaskRes:
+    properties:
+      attributes:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      vocab:
+        items:
+          type: string
+        type: array
+    type: object
+  handler_teacher_task_listing.GetTasksPaginationRes:
+    properties:
+      data:
+        $ref: '#/definitions/handler_teacher_task_listing.TasksPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_teacher_task_listing.TasksPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      tasks:
+        items:
+          $ref: '#/definitions/handler_teacher_task_listing.GetTaskRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
   handler_teacher_task_update.EditTaskReqModel:
     properties:
       attributes:
@@ -660,26 +742,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel'
+          $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginReqModel'
       produces:
       - application/json
       responses:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "400":
           description: Phone number not found
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "404":
           description: Error while parsing request body
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "500":
           description: Internal server error during login
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
       summary: Teacher Login
       tags:
       - authentication
@@ -845,23 +927,54 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
       summary: students listing
       tags:
       - teacher
-  /api/teacher/get-teacher-data/{teacherId}:
+  /api/teacher/get-tasks:
     get:
       consumes:
       - application/json
-      description: teacher data
+      description: tasks listing
       parameters:
-      - description: teacher ID
-        in: path
-        name: teacherId
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      - description: classId
+        in: query
+        name: classId
+        required: true
+        type: string
+      - description: taskStatus
+        in: query
+        name: taskStatus
         required: true
         type: string
       produces:
       - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler_teacher_task_listing.GetTasksPaginationRes'
+      summary: tasks listing
+      tags:
+      - teacher
+  /api/teacher/get-teacher-data:
+    get:
+      consumes:
+      - application/json
+      description: teacher data
       responses:
         "200":
           description: OTP sent successfully
@@ -922,7 +1035,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel'
+          $ref: '#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileReqModel'
       - description: newProfileImage
         in: formData
         name: newProfileImage
@@ -933,7 +1046,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel'
       summary: Update profile
       tags:
       - teacher

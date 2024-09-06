@@ -34,12 +34,12 @@ func FetchStudentsListing(c *fiber.Ctx) error {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(GetStudentsPaginationRes{
 				Status:  false,
-				Message: "booking not found",
+				Message: "students not found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(GetStudentsPaginationRes{
 			Status:  false,
-			Message: "Failed to fetch booking from MongoDB: " + err.Error(),
+			Message: "Failed to fetch students from MongoDB: " + err.Error(),
 		})
 	}
 
