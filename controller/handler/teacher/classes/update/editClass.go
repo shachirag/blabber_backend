@@ -62,6 +62,14 @@ func UpdateClass(c *fiber.Ctx) error {
 		})
 	}
 
+	if len(data.Students) == 0 {
+		return c.Status(500).JSON(EditClassResModel{
+			Status:         false,
+			DevMessage:     "Minimum one student to add mandatory",
+			DisplayMessage: "Minimum one student to add mandatory",
+		})
+	}
+
 	formFile, err := c.FormFile("newClassIcon")
 	var imageURL string
 	if err != nil {

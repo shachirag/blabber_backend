@@ -268,6 +268,32 @@ definitions:
       status:
         type: boolean
     type: object
+  blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel:
+    properties:
+      academy:
+        type: string
+      dialCode:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      oldImageUrl:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
   blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel:
     properties:
       dialCode:
@@ -288,6 +314,13 @@ definitions:
       token:
         type: string
     type: object
+  blabber_controller_handler_teacher_teacherAuth_verifyOtp.Response:
+    properties:
+      studentResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.StudentModel'
+      teacherResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.TeacherModel'
+    type: object
   blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel:
     properties:
       dialCode:
@@ -306,18 +339,11 @@ definitions:
       displayMessage:
         type: string
       response:
-        $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.response'
+        $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.Response'
       status:
         type: boolean
       token:
         type: string
-    type: object
-  blabber_controller_handler_teacher_teacherAuth_verifyOtp.response:
-    properties:
-      studentResponse:
-        $ref: '#/definitions/blabber_controller_handler_commonModel.StudentModel'
-      teacherResponse:
-        $ref: '#/definitions/blabber_controller_handler_commonModel.TeacherModel'
     type: object
   handler_teacher_classes_add.AddClassReqModel:
     properties:
@@ -536,6 +562,32 @@ definitions:
       status:
         type: boolean
     type: object
+  handler_teacher_teacherAuth_editProfile.EditProfileReqModel:
+    properties:
+      academy:
+        type: string
+      dialCode:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      oldImageUrl:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  handler_teacher_teacherAuth_editProfile.EditProfileResModel:
+    properties:
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
   handler_teacher_teacherAuth_login.TeacherLoginReqModel:
     properties:
       dialCode:
@@ -556,6 +608,13 @@ definitions:
       token:
         type: string
     type: object
+  handler_teacher_teacherAuth_verifyOtp.Response:
+    properties:
+      studentResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.StudentModel'
+      teacherResponse:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.TeacherModel'
+    type: object
   handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel:
     properties:
       dialCode:
@@ -574,20 +633,13 @@ definitions:
       displayMessage:
         type: string
       response:
-        $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.response'
+        $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.Response'
       status:
         type: boolean
       token:
         type: string
     type: object
-  handler_teacher_teacherAuth_verifyOtp.response:
-    properties:
-      studentResponse:
-        $ref: '#/definitions/blabber_controller_handler_commonModel.StudentModel'
-      teacherResponse:
-        $ref: '#/definitions/blabber_controller_handler_commonModel.TeacherModel'
-    type: object
-host: https://5drz7jg9-5050.inc1.devtunnels.ms/
+host: zn2j5663-5050.inc1.devtunnels.ms
 info:
   contact:
     name: blabber
@@ -608,29 +660,50 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginReqModel'
+          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel'
       produces:
       - application/json
       responses:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "400":
           description: Phone number not found
           schema:
-            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "404":
           description: Error while parsing request body
           schema:
-            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "500":
           description: Internal server error during login
           schema:
-            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
       summary: Teacher Login
       tags:
       - authentication
+  /api/profile/get-profile-data:
+    get:
+      consumes:
+      - application/json
+      description: Fetch data
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
+      summary: Fetch data
+      tags:
+      - admin authorization
   /api/teacher/add-class:
     post:
       consumes:
@@ -647,7 +720,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassReqModel'
+          $ref: '#/definitions/handler_teacher_classes_add.AddClassReqModel'
       - description: classIcon
         in: formData
         name: classIcon
@@ -659,10 +732,10 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel'
+            $ref: '#/definitions/handler_teacher_classes_add.AddClassResModel'
       summary: Add Classes
       tags:
-      - adteacher
+      - teacher
   /api/teacher/add-task:
     post:
       consumes:
@@ -679,7 +752,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/handler_teacher_task_add.AddTaskReqModel'
+          $ref: '#/definitions/blabber_controller_handler_teacher_task_add.AddTaskReqModel'
       produces:
       - application/json
       - application/json
@@ -687,10 +760,10 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_task_add.AddTaskResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_task_add.AddTaskResModel'
       summary: Add task
       tags:
-      - add task
+      - teacher
   /api/teacher/delete-class/{id}:
     delete:
       consumes:
@@ -739,7 +812,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel'
+            $ref: '#/definitions/handler_teacher_task_delete.DeleteTaskResModel'
       summary: delete task
       tags:
       - teacher
@@ -762,13 +835,17 @@ paths:
         in: query
         name: perPage
         type: integer
+      - description: search by name
+        in: query
+        name: search
+        type: string
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
+            $ref: '#/definitions/handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
       summary: students listing
       tags:
       - teacher
@@ -789,8 +866,8 @@ paths:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
-      summary: teacher data
+            $ref: '#/definitions/handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
+      summary: home page
       tags:
       - teacher
   /api/teacher/update-class/{id}:
@@ -814,7 +891,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassReqModel'
+          $ref: '#/definitions/handler_teacher_classes_update.EditClassReqModel'
       - description: new class icon
         in: formData
         name: newClassIcon
@@ -825,7 +902,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel'
+            $ref: '#/definitions/handler_teacher_classes_update.EditClassResModel'
       summary: Update class
       tags:
       - teacher
@@ -833,32 +910,31 @@ paths:
     put:
       consumes:
       - application/json
-      description: Update task
+      description: Update profile
       parameters:
       - description: Authentication header
         in: header
         name: Authorization
         required: true
         type: string
-      - description: task ID
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Update task
+      - description: Update profile
         in: body
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/handler_teacher_task_update.EditTaskReqModel'
+          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel'
+      - description: newProfileImage
+        in: formData
+        name: newProfileImage
+        type: file
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_task_update.EditTaskResModel'
-      summary: Update task
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel'
+      summary: Update profile
       tags:
       - teacher
   /api/verifyOtp:

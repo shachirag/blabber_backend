@@ -10,7 +10,7 @@ import (
 )
 
 // TeacherLogin teacher data
-// @Summary teacher data
+// @Summary home page
 // @Description teacher data
 // @Tags teacher
 // @Accept  json

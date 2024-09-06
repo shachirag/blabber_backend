@@ -9,7 +9,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func FetchStudentsFromDB(page, limit int) ([]studentEntity.Student, int64, error) {
+func FetchStudentsFromDB(page, limit int, serachByName string) ([]studentEntity.Student, int64, error) {
 
 	ctx := context.Background()
 
@@ -17,6 +17,10 @@ func FetchStudentsFromDB(page, limit int) ([]studentEntity.Student, int64, error
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"updatedAt": -1})
 
 	filter := bson.M{}
+
+	if serachByName != "" {
+		filter["firstName"] = bson.M{"$regex": serachByName, "$options": "i"}
+	}
 
 	cursor, err := dataSource.GetCollection("student").Find(ctx, filter, findOptions)
 	if err != nil {

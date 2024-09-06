@@ -1,6 +1,7 @@
 package config
 
 import (
+	_ "blabber/docs"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/swagger"
 )

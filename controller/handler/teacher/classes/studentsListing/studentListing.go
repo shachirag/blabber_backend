@@ -18,6 +18,7 @@ import (
 //
 // @Param page query int false "Page no. to fetch the products for 1"
 // @Param perPage query int false "Limit of products to fetch is 15"
+// @Param search query string false "search by name"
 // @Produce json
 // @Success 200 {object} GetStudentsPaginationRes
 // @Router /api/teacher/get-students [get]
@@ -26,7 +27,9 @@ func FetchStudentsListing(c *fiber.Ctx) error {
 	page, _ := strconv.Atoi(c.Query("page", "1"))
 	limit, _ := strconv.Atoi(c.Query("perPage", "15"))
 
-	students, totalCount, err := student.FetchStudentsFromDB(page, limit)
+	searchByName := c.Query("search", "")
+
+	students, totalCount, err := student.FetchStudentsFromDB(page, limit, searchByName)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(GetStudentsPaginationRes{

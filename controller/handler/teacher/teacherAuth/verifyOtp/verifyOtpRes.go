@@ -7,10 +7,10 @@ type TeacherVerifyResModel struct {
 	Status         bool     `json:"status"`
 	DevMessage     string   `json:"devMessage"`
 	DisplayMessage string   `json:"displayMessage"`
-	Response       response `json:"response,omitempty"`
+	Response       Response `json:"response"`
 	Token          string   `json:"token"`
 }
-type response struct {
-	TeacherResponse *commonModels.TeacherModel `json:"teacherResponse"`
-	StudentResponse *commonModels.StudentModel `json:"studentResponse"`
+type Response struct {
+	TeacherResponse *commonModels.TeacherModel `json:"teacherResponse,omitempty"`
+	StudentResponse *commonModels.StudentModel `json:"studentResponse,omitempty"`
 }

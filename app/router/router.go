@@ -1,6 +1,7 @@
 package router
 
 import (
+	middleware "blabber/app/router/middleware"
 	addClass "blabber/controller/handler/teacher/classes/add"
 	deleteClass "blabber/controller/handler/teacher/classes/delete"
 	studentsListing "blabber/controller/handler/teacher/classes/studentsListing"
@@ -9,8 +10,11 @@ import (
 	addTask "blabber/controller/handler/teacher/task/add"
 	deleteTask "blabber/controller/handler/teacher/task/delete"
 	editTask "blabber/controller/handler/teacher/task/update"
+	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
+	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
 	teacherAuth "blabber/controller/handler/teacher/teacherAuth/login"
 	"blabber/controller/handler/teacher/teacherAuth/verifyOtp"
+	"os"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -22,12 +26,18 @@ func AuthRouter(app *fiber.App) {
 	api.Post("login", teacherAuth.Login)
 	api.Post("verifyOtp", verifyOtp.VerifyOtp)
 
-	// secret := os.Getenv("JWT_SECRET_KEY")
-	// jwt := middleware.NewAuthMiddleware(secret)
+	secret := os.Getenv("JWT_SECRET_KEY")
+	jwt := middleware.NewAuthMiddleware(secret)
+
+	// profile
+	profile := api.Group("/profile")
+	profile.Use(jwt, middleware.CustomerData)
+	profile.Get("get-profile-data", profileData.FetchProfileData)
+	profile.Put("edit-profile", editProfile.EditProfile)
 
 	//teacher
-	teacher := app.Group("/teacher")
-	// teacher.Use(jwt, middleware.CustomerData)
+	teacher := api.Group("/teacher")
+	teacher.Use(jwt, middleware.CustomerData)
 	teacher.Get("get-teacher-data/:teacherId", getTeacherDetailsByIdHandler.GetTeacherDetailById)
 	teacher.Post("add-class", addClass.AddClass)
 	teacher.Put("update-class", editClass.UpdateClass)

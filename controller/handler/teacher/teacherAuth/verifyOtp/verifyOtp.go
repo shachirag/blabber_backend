@@ -62,7 +62,7 @@ func VerifyOtp(c *fiber.Ctx) error {
 	}
 
 	var (
-		finalResponse response
+		finalResponse Response
 		teacherEntity *teacherEntity.Teacher
 		studentEntity *studentEntity.Student
 	)
@@ -76,7 +76,7 @@ func VerifyOtp(c *fiber.Ctx) error {
 				DisplayMessage: "There's an issue while verifying OTP!",
 			})
 		}
-		finalResponse = response{
+		finalResponse = Response{
 			TeacherResponse: commonModels.TeacherEntityToModel(teacherEntity),
 			StudentResponse: nil,
 		}
@@ -89,7 +89,7 @@ func VerifyOtp(c *fiber.Ctx) error {
 				DisplayMessage: "There's an issue while verifying OTP!",
 			})
 		}
-		finalResponse = response{
+		finalResponse = Response{
 			TeacherResponse: nil,
 			StudentResponse: commonModels.StudentEntityToModel(studentEntity),
 		}

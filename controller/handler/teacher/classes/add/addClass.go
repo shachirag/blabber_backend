@@ -14,7 +14,7 @@ import (
 )
 
 // @Summary Add Classes
-// @Tags adteacher
+// @Tags teacher
 // @Description Add Classes
 // @Accept  json
 // @Produce  json
@@ -42,6 +42,14 @@ func AddClass(c *fiber.Ctx) error {
 			Status:         false,
 			DevMessage:     "Error while parsing body: " + err.Error(),
 			DisplayMessage: "Invalid Request",
+		})
+	}
+
+	if len(data.Students) == 0 {
+		return c.Status(500).JSON(AddClassResModel{
+			Status:         false,
+			DevMessage:     "Minimum one student to add mandatory",
+			DisplayMessage: "Minimum one student to add mandatory",
 		})
 	}
 

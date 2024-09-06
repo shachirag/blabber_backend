@@ -11,7 +11,7 @@ import (
 )
 
 // @Summary Add task
-// @Tags add task
+// @Tags teacher
 // @Description Add Classes
 // @Accept  json
 // @Produce  json
