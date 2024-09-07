@@ -4,6 +4,7 @@ import (
 	middleware "blabber/app/router/middleware"
 	"blabber/dataAccess/entity/classEntity"
 	class "blabber/dataAccess/repo/classes"
+	student "blabber/dataAccess/repo/student"
 	"blabber/utility"
 	"encoding/json"
 	"fmt"
@@ -98,15 +99,24 @@ func AddClass(c *fiber.Ctx) error {
 		classIcon = classIconImage
 	}
 
+	studentsData, err := student.GetStudentsByIds(data.Students)
+	if err != nil || len(studentsData) == 0 {
+		return c.Status(500).JSON(AddClassResModel{
+			Status:         false,
+			DevMessage:     "Failed to fetch students data: " + err.Error(),
+			DisplayMessage: "Failed to fetch students data",
+		})
+	}
+
 	var students []classEntity.Students
-	for _, student := range data.Students {
-		studentData := classEntity.Students{
-			Id:        student.Id,
-			FirstName: student.FirstName,
-			LastName:  student.LastName,
-			Image:     student.Image,
+	for _, studentData := range studentsData {
+		student := classEntity.Students{
+			Id:        studentData.ID,
+			FirstName: studentData.FirstName,
+			LastName:  studentData.LastName,
+			Image:     studentData.ProfileImage,
 		}
-		students = append(students, studentData)
+		students = append(students, student)
 	}
 
 	classData := classEntity.Class{

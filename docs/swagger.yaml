@@ -59,7 +59,7 @@ definitions:
         type: string
       students:
         items:
-          $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.Students'
+          type: string
         type: array
     type: object
   blabber_controller_handler_teacher_classes_add.AddClassResModel:
@@ -70,17 +70,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  blabber_controller_handler_teacher_classes_add.Students:
-    properties:
-      firstName:
-        type: string
-      id:
-        type: string
-      image:
-        type: string
-      lastName:
-        type: string
     type: object
   blabber_controller_handler_teacher_classes_delete.DeleteClassResModel:
     properties:
@@ -136,7 +125,7 @@ definitions:
         type: string
       students:
         items:
-          $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.Students'
+          type: string
         type: array
     type: object
   blabber_controller_handler_teacher_classes_update.EditClassResModel:
@@ -147,17 +136,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  blabber_controller_handler_teacher_classes_update.Students:
-    properties:
-      firstName:
-        type: string
-      id:
-        type: string
-      image:
-        type: string
-      lastName:
-        type: string
     type: object
   blabber_controller_handler_teacher_getTeacherDetailsById.ClassDetails:
     properties:
@@ -428,7 +406,7 @@ definitions:
         type: string
       students:
         items:
-          $ref: '#/definitions/handler_teacher_classes_add.Students'
+          type: string
         type: array
     type: object
   handler_teacher_classes_add.AddClassResModel:
@@ -439,17 +417,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  handler_teacher_classes_add.Students:
-    properties:
-      firstName:
-        type: string
-      id:
-        type: string
-      image:
-        type: string
-      lastName:
-        type: string
     type: object
   handler_teacher_classes_delete.DeleteClassResModel:
     properties:
@@ -505,7 +472,7 @@ definitions:
         type: string
       students:
         items:
-          $ref: '#/definitions/handler_teacher_classes_update.Students'
+          type: string
         type: array
     type: object
   handler_teacher_classes_update.EditClassResModel:
@@ -516,17 +483,6 @@ definitions:
         type: string
       status:
         type: boolean
-    type: object
-  handler_teacher_classes_update.Students:
-    properties:
-      firstName:
-        type: string
-      id:
-        type: string
-      image:
-        type: string
-      lastName:
-        type: string
     type: object
   handler_teacher_getTeacherDetailsById.ClassDetails:
     properties:
@@ -870,7 +826,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassReqModel'
+          $ref: '#/definitions/handler_teacher_classes_add.AddClassReqModel'
       - description: classIcon
         in: formData
         name: classIcon
@@ -882,7 +838,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel'
+            $ref: '#/definitions/handler_teacher_classes_add.AddClassResModel'
       summary: Add Classes
       tags:
       - teacher
@@ -902,7 +858,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_task_add.AddTaskReqModel'
+          $ref: '#/definitions/handler_teacher_task_add.AddTaskReqModel'
       produces:
       - application/json
       - application/json
@@ -910,7 +866,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_task_add.AddTaskResModel'
+            $ref: '#/definitions/handler_teacher_task_add.AddTaskResModel'
       summary: Add task
       tags:
       - teacher
@@ -936,7 +892,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_classes_delete.DeleteClassResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_delete.DeleteClassResModel'
       summary: delete class
       tags:
       - teacher
@@ -962,7 +918,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel'
+            $ref: '#/definitions/handler_teacher_task_delete.DeleteTaskResModel'
       summary: delete task
       tags:
       - teacher
@@ -1047,7 +1003,7 @@ paths:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
+            $ref: '#/definitions/handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
       summary: home page
       tags:
       - teacher
@@ -1073,7 +1029,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes'
+            $ref: '#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes'
       summary: Fetch task detail
       tags:
       - teacher
@@ -1098,7 +1054,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassReqModel'
+          $ref: '#/definitions/handler_teacher_classes_update.EditClassReqModel'
       - description: new class icon
         in: formData
         name: newClassIcon
@@ -1109,7 +1065,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel'
+            $ref: '#/definitions/handler_teacher_classes_update.EditClassResModel'
       summary: Update class
       tags:
       - teacher
@@ -1129,7 +1085,7 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel'
+          $ref: '#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileReqModel'
       - description: newProfileImage
         in: formData
         name: newProfileImage
@@ -1140,7 +1096,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel'
       summary: Update profile
       tags:
       - teacher
@@ -1155,14 +1111,14 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel'
+          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel'
       produces:
       - application/json
       responses:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
       summary: Teacher verify otp
       tags:
       - authentication

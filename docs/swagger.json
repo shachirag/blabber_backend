@@ -126,7 +126,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassReqModel"
+                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassReqModel"
                         }
                     },
                     {
@@ -140,7 +140,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel"
+                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassResModel"
                         }
                     }
                 }
@@ -174,7 +174,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_add.AddTaskReqModel"
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskReqModel"
                         }
                     }
                 ],
@@ -182,7 +182,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_add.AddTaskResModel"
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskResModel"
                         }
                     }
                 }
@@ -221,7 +221,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_delete.DeleteClassResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_delete.DeleteClassResModel"
                         }
                     }
                 }
@@ -260,7 +260,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel"
+                            "$ref": "#/definitions/handler_teacher_task_delete.DeleteTaskResModel"
                         }
                     }
                 }
@@ -388,7 +388,7 @@
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
+                            "$ref": "#/definitions/handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
                         }
                     }
                 }
@@ -427,7 +427,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes"
                         }
                     }
                 }
@@ -467,7 +467,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassReqModel"
+                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassReqModel"
                         }
                     },
                     {
@@ -481,7 +481,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel"
+                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassResModel"
                         }
                     }
                 }
@@ -514,7 +514,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileReqModel"
                         }
                     },
                     {
@@ -528,7 +528,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel"
                         }
                     }
                 }
@@ -554,7 +554,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
                         }
                     }
                 ],
@@ -562,7 +562,7 @@
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
                         }
                     }
                 }
@@ -660,7 +660,7 @@
                 "students": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.Students"
+                        "type": "string"
                     }
                 }
             }
@@ -676,23 +676,6 @@
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "blabber_controller_handler_teacher_classes_add.Students": {
-            "type": "object",
-            "properties": {
-                "firstName": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "image": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
                 }
             }
         },
@@ -779,7 +762,7 @@
                 "students": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.Students"
+                        "type": "string"
                     }
                 }
             }
@@ -795,23 +778,6 @@
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "blabber_controller_handler_teacher_classes_update.Students": {
-            "type": "object",
-            "properties": {
-                "firstName": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "image": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
                 }
             }
         },
@@ -1229,7 +1195,7 @@
                 "students": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/handler_teacher_classes_add.Students"
+                        "type": "string"
                     }
                 }
             }
@@ -1245,23 +1211,6 @@
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "handler_teacher_classes_add.Students": {
-            "type": "object",
-            "properties": {
-                "firstName": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "image": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
                 }
             }
         },
@@ -1348,7 +1297,7 @@
                 "students": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/handler_teacher_classes_update.Students"
+                        "type": "string"
                     }
                 }
             }
@@ -1364,23 +1313,6 @@
                 },
                 "status": {
                     "type": "boolean"
-                }
-            }
-        },
-        "handler_teacher_classes_update.Students": {
-            "type": "object",
-            "properties": {
-                "firstName": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "image": {
-                    "type": "string"
-                },
-                "lastName": {
-                    "type": "string"
                 }
             }
         },

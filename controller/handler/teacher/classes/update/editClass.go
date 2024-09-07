@@ -3,6 +3,7 @@ package editClass
 import (
 	"blabber/dataAccess/entity/classEntity"
 	classes "blabber/dataAccess/repo/classes"
+	"blabber/dataAccess/repo/student"
 	"blabber/utility"
 	"encoding/json"
 	"fmt"
@@ -98,15 +99,24 @@ func UpdateClass(c *fiber.Ctx) error {
 		}
 	}
 
+	studentsData, err := student.GetStudentsByIds(data.Students)
+	if err != nil || len(studentsData) == 0 {
+		return c.Status(500).JSON(EditClassResModel{
+			Status:         false,
+			DevMessage:     "Failed to fetch students data: " + err.Error(),
+			DisplayMessage: "Failed to fetch students data",
+		})
+	}
+
 	var students []classEntity.Students
-	for _, student := range data.Students {
-		studentData := classEntity.Students{
-			Id:        student.Id,
-			FirstName: student.FirstName,
-			LastName:  student.LastName,
-			Image:     student.Image,
+	for _, studentData := range studentsData {
+		student := classEntity.Students{
+			Id:        studentData.ID,
+			FirstName: studentData.FirstName,
+			LastName:  studentData.LastName,
+			Image:     studentData.ProfileImage,
 		}
-		students = append(students, studentData)
+		students = append(students, student)
 	}
 
 	filter := bson.M{"_id": classObjID}
