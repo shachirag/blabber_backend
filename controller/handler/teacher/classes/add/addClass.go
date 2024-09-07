@@ -6,7 +6,6 @@ import (
 	class "blabber/dataAccess/repo/classes"
 	student "blabber/dataAccess/repo/student"
 	"blabber/utility"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -22,7 +21,7 @@ import (
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
-// @Param teacher body AddClassReqModel true "add class"
+// @Param teacher formData AddClassReqModel true "add class"
 // @Param classIcon formData file false "classIcon"
 // @Produce json
 // @Success 200 {object} AddClassResModel
@@ -34,14 +33,11 @@ func AddClass(c *fiber.Ctx) error {
 		classIcon string
 	)
 
-	dataStr := c.FormValue("data")
-	dataBytes := []byte(dataStr)
-
-	err := json.Unmarshal(dataBytes, &data)
+	err := c.BodyParser(&data)
 	if err != nil {
-		return c.Status(500).JSON(AddClassResModel{
+		return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
 			Status:         false,
-			DevMessage:     "Error while parsing body: " + err.Error(),
+			DevMessage:     "Failed to parse request body: " + err.Error(),
 			DisplayMessage: "Invalid Request",
 		})
 	}

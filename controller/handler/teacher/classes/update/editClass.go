@@ -5,7 +5,6 @@ import (
 	classes "blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/student"
 	"blabber/utility"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -22,7 +21,7 @@ import (
 //	@Param Authorization header	string true	"Authentication header"
 //
 // @Param id path string true "class ID"
-// @Param teacher body EditClassReqModel true "Update class"
+// @Param teacher formData EditClassReqModel true "Update class"
 // @Param newClassIcon formData file false "new class icon"
 // @Produce json
 // @Success 200 {object} EditClassResModel
@@ -33,14 +32,11 @@ func UpdateClass(c *fiber.Ctx) error {
 		data EditClassReqModel
 	)
 
-	dataStr := c.FormValue("data")
-	dataBytes := []byte(dataStr)
-
-	err := json.Unmarshal(dataBytes, &data)
+	err := c.BodyParser(&data)
 	if err != nil {
-		return c.Status(500).JSON(EditClassResModel{
+		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
 			Status:         false,
-			DevMessage:     "Error while parsing body: " + err.Error(),
+			DevMessage:     "Failed to parse request body: " + err.Error(),
 			DisplayMessage: "Invalid Request",
 		})
 	}
