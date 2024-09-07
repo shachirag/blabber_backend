@@ -59,6 +59,19 @@ func UpdateClass(c *fiber.Ctx) error {
 		})
 	}
 
+	var studentIDs []primitive.ObjectID
+	for _, studentID := range data.Students {
+		objID, err := primitive.ObjectIDFromHex(studentID)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(EditClassResModel{
+				Status:         false,
+				DevMessage:     "Invalid student ID: " + err.Error(),
+				DisplayMessage: "Invalid student ID",
+			})
+		}
+		studentIDs = append(studentIDs, objID)
+	}
+
 	if len(data.Students) == 0 {
 		return c.Status(500).JSON(EditClassResModel{
 			Status:         false,
@@ -95,7 +108,7 @@ func UpdateClass(c *fiber.Ctx) error {
 		}
 	}
 
-	studentsData, err := student.GetStudentsByIds(data.Students)
+	studentsData, err := student.GetStudentsByIds(studentIDs)
 	if err != nil || len(studentsData) == 0 {
 		return c.Status(500).JSON(EditClassResModel{
 			Status:         false,

@@ -42,6 +42,19 @@ func AddClass(c *fiber.Ctx) error {
 		})
 	}
 
+	var studentIDs []primitive.ObjectID
+	for _, studentID := range data.Students {
+		objID, err := primitive.ObjectIDFromHex(studentID)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
+				Status:         false,
+				DevMessage:     "Invalid student ID: " + err.Error(),
+				DisplayMessage: "Invalid student ID",
+			})
+		}
+		studentIDs = append(studentIDs, objID)
+	}
+
 	if len(data.Students) == 0 {
 		return c.Status(500).JSON(AddClassResModel{
 			Status:         false,
@@ -65,8 +78,8 @@ func AddClass(c *fiber.Ctx) error {
 	if len(classIconFiles) == 0 {
 		return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
 			Status:         false,
-			DevMessage:     "SecurityGuard Image is required",
-			DisplayMessage: "SecurityGuard Image is required",
+			DevMessage:     "classIcon Image is required",
+			DisplayMessage: "classIcon Image is required",
 		})
 	}
 
@@ -95,7 +108,7 @@ func AddClass(c *fiber.Ctx) error {
 		classIcon = classIconImage
 	}
 
-	studentsData, err := student.GetStudentsByIds(data.Students)
+	studentsData, err := student.GetStudentsByIds(studentIDs)
 	if err != nil || len(studentsData) == 0 {
 		return c.Status(500).JSON(AddClassResModel{
 			Status:         false,
