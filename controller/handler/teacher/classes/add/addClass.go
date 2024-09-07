@@ -5,8 +5,6 @@ import (
 	"blabber/dataAccess/entity/classEntity"
 	class "blabber/dataAccess/repo/classes"
 	student "blabber/dataAccess/repo/student"
-	"blabber/utility"
-	"fmt"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -65,48 +63,48 @@ func AddClass(c *fiber.Ctx) error {
 
 	teacherData := middleware.GetCustomerMiddlewareData(c)
 
-	form, err := c.MultipartForm()
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
-			Status:         false,
-			DevMessage:     "Failed to get multipart form: " + err.Error(),
-			DisplayMessage: "Invalid Request",
-		})
-	}
+	// form, err := c.MultipartForm()
+	// if err != nil {
+	// 	return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
+	// 		Status:         false,
+	// 		DevMessage:     "Failed to get multipart form: " + err.Error(),
+	// 		DisplayMessage: "Invalid Request",
+	// 	})
+	// }
 
-	classIconFiles := form.File["classIcon"]
-	if len(classIconFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
-			Status:         false,
-			DevMessage:     "classIcon Image is required",
-			DisplayMessage: "classIcon Image is required",
-		})
-	}
+	// classIconFiles := form.File["classIcon"]
+	// if len(classIconFiles) == 0 {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
+	// 		Status:         false,
+	// 		DevMessage:     "classIcon Image is required",
+	// 		DisplayMessage: "classIcon Image is required",
+	// 	})
+	// }
 
-	for _, formFile := range classIconFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
-				Status:         false,
-				DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
-				DisplayMessage: "Failed to upload classIcon",
-			})
-		}
+	// for _, formFile := range classIconFiles {
+	// 	file, err := formFile.Open()
+	// 	if err != nil {
+	// 		return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
+	// 			Status:         false,
+	// 			DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
+	// 			DisplayMessage: "Failed to upload classIcon",
+	// 		})
+	// 	}
 
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
+	// 	id := primitive.NewObjectID()
+	// 	fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
 
-		classIconImage, err := utility.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
-				Status:         false,
-				DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
-				DisplayMessage: "Failed to upload classIcon",
-			})
-		}
+	// 	classIconImage, err := utility.UploadToS3(fileName, file)
+	// 	if err != nil {
+	// 		return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
+	// 			Status:         false,
+	// 			DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
+	// 			DisplayMessage: "Failed to upload classIcon",
+	// 		})
+	// 	}
 
-		classIcon = classIconImage
-	}
+	// 	classIcon = classIconImage
+	// }
 
 	studentsData, err := student.GetStudentsByIds(studentIDs)
 	if err != nil || len(studentsData) == 0 {
