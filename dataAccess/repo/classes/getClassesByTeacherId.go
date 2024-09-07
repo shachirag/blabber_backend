@@ -8,15 +8,20 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func GetAllClassesByTeacherId(teacherId primitive.ObjectID) ([]*classEntity.Class, error) {
 	classColl := dataSource.GetCollection("classes")
-	filter := bson.M{"teacherId": teacherId}
-	cursor, err := classColl.Find(context.Background(), filter)
+	filter := bson.M{"teacherId": teacherId, "isDeleted": false}
+
+	opts := options.Find().SetSort(bson.D{{"updatedAt", -1}})
+
+	cursor, err := classColl.Find(context.Background(), filter, opts)
 	if err != nil {
 		return nil, err
 	}
+
 	defer cursor.Close(context.Background())
 
 	var classes []*classEntity.Class

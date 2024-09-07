@@ -20,6 +20,7 @@ func FetchTasksFromDB(page, limit int, classId primitive.ObjectID, taskStatus st
 	filter := bson.M{
 		"classId":    classId,
 		"taskStatus": taskStatus,
+		"isDeleted":  false,
 	}
 
 	cursor, err := dataSource.GetCollection("task").Find(ctx, filter, findOptions)

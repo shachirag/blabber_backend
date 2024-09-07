@@ -7,6 +7,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func GetActiveTaskCountByClassIds(classIds []primitive.ObjectID) (map[primitive.ObjectID]int, error) {
@@ -15,9 +16,12 @@ func GetActiveTaskCountByClassIds(classIds []primitive.ObjectID) (map[primitive.
 	filter := bson.M{
 		"classId":    bson.M{"$in": classIds},
 		"taskStatus": "active",
+		"isDeleted":  false,
 	}
 
-	cursor, err := taskColl.Find(context.Background(), filter)
+	opts := options.Find().SetSort(bson.D{{"updatedAt", -1}})
+
+	cursor, err := taskColl.Find(context.Background(), filter,opts)
 	if err != nil {
 		return nil, err
 	}

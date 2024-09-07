@@ -8,13 +8,15 @@ import (
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func GetStudentsByIds(studentIds []primitive.ObjectID) ([]*studentEntity.Student, error) {
 	studentColl := dataSource.GetCollection("student")
 	filter := bson.M{"_id": bson.M{"$in": studentIds}}
+	opts := options.Find().SetSort(bson.D{{"updatedAt", -1}})
 
-	cursor, err := studentColl.Find(context.Background(), filter)
+	cursor, err := studentColl.Find(context.Background(), filter, opts)
 	if err != nil {
 		return nil, err
 	}

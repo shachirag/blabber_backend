@@ -13,7 +13,8 @@ func CheckActivTaskByClassId(classId primitive.ObjectID) error {
 	taskColl := dataSource.GetCollection("task")
 
 	filter := bson.M{
-		"classId": classId,
+		"classId":   classId,
+		"isDeleted": false,
 	}
 
 	count, err := taskColl.CountDocuments(context.Background(), filter)
