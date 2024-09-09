@@ -10,6 +10,10 @@ import (
 	addTask "blabber/controller/handler/teacher/task/add"
 	deleteTask "blabber/controller/handler/teacher/task/delete"
 	taskListing "blabber/controller/handler/teacher/task/listing"
+	tasks "blabber/controller/handler/student/tasks"
+	homeData "blabber/controller/handler/student/home/homeData"
+	completeTask "blabber/controller/handler/student/home/completeTask"
+	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
 	taskDetail "blabber/controller/handler/teacher/task/taskDetail"
 	editTask "blabber/controller/handler/teacher/task/update"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
@@ -52,4 +56,12 @@ func AuthRouter(app *fiber.App) {
 	teacher.Delete("delete-task", deleteTask.DeleteTask)
 	teacher.Get("get-tasks", taskListing.FetchTasksListing)
 	teacher.Get("task-detail", taskDetail.FetchTaskDetail)
+
+	// students
+	student := api.Group("/student")
+	student.Use(jwt, middleware.CustomerData)
+	student.Get("get-tasks", tasks.FetchTasksListing)
+	student.Get("get-upcomming-tasks", upcommingTasks.GetUpcommingTasks)
+	student.Get("get-home-data", homeData.FetchHomeData)
+	student.Put("complete-task", completeTask.UpdateStudentTaskStatus)
 }

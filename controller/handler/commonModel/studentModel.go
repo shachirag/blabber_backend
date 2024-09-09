@@ -2,21 +2,30 @@ package commonModels
 
 import (
 	studentEntity "blabber/dataAccess/entity/studentEntity"
+	teacherEntity "blabber/dataAccess/entity/teacher"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 type StudentModel struct {
-	ID           primitive.ObjectID `json:"_id,omitempty"`
+	ID              primitive.ObjectID `json:"_id,omitempty"`
+	FirstName       string             `json:"firstName"`
+	LastName        string             `json:"lastName"`
+	CreatedAt       time.Time          `json:"createdAt"`
+	UpdatedAt       time.Time          `json:"updatedAt"`
+	ProfileImage    string             `json:"profileImage"`
+	Email           string             `json:"email"`
+	Phone           Phone              `json:"phone"`
+	Role            string             `json:"role"`
+	AssignedTeacher *AssignedTeacher   `json:"assignedTeacher"`
+}
+
+type AssignedTeacher struct {
+	ID           primitive.ObjectID `json:"id"`
 	FirstName    string             `json:"firstName"`
 	LastName     string             `json:"lastName"`
-	CreatedAt    time.Time          `json:"createdAt"`
-	UpdatedAt    time.Time          `json:"updatedAt"`
 	ProfileImage string             `json:"profileImage"`
-	Email        string             `json:"email"`
-	Phone        Phone              `json:"phone"`
-	Role         string             `json:"role"`
 }
 
 func StudentEntityToModel(entity *studentEntity.Student) *StudentModel {
@@ -34,5 +43,17 @@ func StudentEntityToModel(entity *studentEntity.Student) *StudentModel {
 			Number:   entity.Phone.Number,
 		},
 		Role: "student",
+	}
+}
+
+func TeacherEntityToAssignedTeacher(teacher *teacherEntity.Teacher) *AssignedTeacher {
+	if teacher == nil {
+		return nil
+	}
+	return &AssignedTeacher{
+		ID:           teacher.ID,
+		FirstName:    teacher.FirstName,
+		LastName:     teacher.LastName,
+		ProfileImage: teacher.ProfileImage,
 	}
 }

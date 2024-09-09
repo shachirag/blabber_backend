@@ -18,7 +18,7 @@ import (
 // Teacher Teacher verify otp
 // @Summary Teacher verify otp
 // @Description verify otp for login
-// @Tags authentication
+// @Tags common apis for student and teacher
 // @Accept  json
 // @Produce  json
 // @Param request body TeacherLoginVerifyReqModel true "Login request"
@@ -89,9 +89,30 @@ func VerifyOtp(c *fiber.Ctx) error {
 				DisplayMessage: "There's an issue while verifying OTP!",
 			})
 		}
+		assignedClass, err := teacher.FetchClassesForStudent(studentEntity.ID)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "Error fetching assigned teacher: " + err.Error(),
+				DisplayMessage: "Error fetching teacher details",
+			})
+		}
+		teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "No Teacher found: " + err.Error(),
+				DisplayMessage: "No Teacher found",
+			})
+		}
+
+		studentModel := commonModels.StudentEntityToModel(studentEntity)
+		if teacher != nil {
+			studentModel.AssignedTeacher = commonModels.TeacherEntityToAssignedTeacher(teacher)
+		}
 		finalResponse = Response{
 			TeacherResponse: nil,
-			StudentResponse: commonModels.StudentEntityToModel(studentEntity),
+			StudentResponse: studentModel,
 		}
 	} else {
 		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{

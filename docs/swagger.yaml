@@ -1,5 +1,16 @@
 basePath: /
 definitions:
+  blabber_controller_handler_commonModel.AssignedTeacher:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      profileImage:
+        type: string
+    type: object
   blabber_controller_handler_commonModel.Phone:
     properties:
       dialCode:
@@ -11,6 +22,8 @@ definitions:
     properties:
       _id:
         type: string
+      assignedTeacher:
+        $ref: '#/definitions/blabber_controller_handler_commonModel.AssignedTeacher'
       createdAt:
         type: string
       email:
@@ -50,6 +63,125 @@ definitions:
         type: string
       updatedAt:
         type: string
+    type: object
+  blabber_controller_handler_student_home_completeTask.CompleteTaskResDto:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_student_home_homeData.GetHomeRes:
+    properties:
+      bestStreak:
+        type: integer
+      classIcon:
+        type: string
+      currentStreak:
+        type: integer
+      grade:
+        type: string
+      language:
+        type: string
+      teacher:
+        $ref: '#/definitions/blabber_controller_handler_student_home_homeData.TeacherData'
+    type: object
+  blabber_controller_handler_student_home_homeData.GetHomeResDto:
+    properties:
+      data:
+        $ref: '#/definitions/blabber_controller_handler_student_home_homeData.GetHomeRes'
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_student_home_homeData.TeacherData:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      profileImage:
+        type: string
+    type: object
+  blabber_controller_handler_student_home_upcommingTasks.GetTaskRes:
+    properties:
+      attributes:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      vocab:
+        items:
+          type: string
+        type: array
+    type: object
+  blabber_controller_handler_student_home_upcommingTasks.GetTasksResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_student_home_upcommingTasks.GetTaskRes'
+        type: array
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_student_tasks.GetTaskRes:
+    properties:
+      attributes:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      vocab:
+        items:
+          type: string
+        type: array
+    type: object
+  blabber_controller_handler_student_tasks.GetTasksPaginationRes:
+    properties:
+      currentStreak:
+        type: integer
+      data:
+        $ref: '#/definitions/blabber_controller_handler_student_tasks.TasksPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  blabber_controller_handler_student_tasks.TasksPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      tasks:
+        items:
+          $ref: '#/definitions/blabber_controller_handler_student_tasks.GetTaskRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
     type: object
   blabber_controller_handler_teacher_classes_add.AddClassResModel:
     properties:
@@ -200,6 +332,8 @@ definitions:
     properties:
       attributes:
         type: string
+      completedTaskStudents:
+        type: integer
       dueDate:
         type: string
       duration:
@@ -208,6 +342,8 @@ definitions:
         type: string
       name:
         type: string
+      totalStudents:
+        type: integer
       vocab:
         items:
           type: string
@@ -299,17 +435,7 @@ definitions:
     type: object
   blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileReqModel:
     properties:
-      academy:
-        type: string
-      dialCode:
-        type: string
-      firstName:
-        type: string
-      lastName:
-        type: string
       oldImageUrl:
-        type: string
-      phoneNumber:
         type: string
       role:
         type: string
@@ -340,8 +466,6 @@ definitions:
         type: string
       status:
         type: boolean
-      token:
-        type: string
     type: object
   blabber_controller_handler_teacher_teacherAuth_verifyOtp.Response:
     properties:
@@ -373,6 +497,125 @@ definitions:
         type: boolean
       token:
         type: string
+    type: object
+  handler_student_home_completeTask.CompleteTaskResDto:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_student_home_homeData.GetHomeRes:
+    properties:
+      bestStreak:
+        type: integer
+      classIcon:
+        type: string
+      currentStreak:
+        type: integer
+      grade:
+        type: string
+      language:
+        type: string
+      teacher:
+        $ref: '#/definitions/handler_student_home_homeData.TeacherData'
+    type: object
+  handler_student_home_homeData.GetHomeResDto:
+    properties:
+      data:
+        $ref: '#/definitions/handler_student_home_homeData.GetHomeRes'
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_student_home_homeData.TeacherData:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      lastName:
+        type: string
+      profileImage:
+        type: string
+    type: object
+  handler_student_home_upcommingTasks.GetTaskRes:
+    properties:
+      attributes:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      vocab:
+        items:
+          type: string
+        type: array
+    type: object
+  handler_student_home_upcommingTasks.GetTasksResDto:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler_student_home_upcommingTasks.GetTaskRes'
+        type: array
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_student_tasks.GetTaskRes:
+    properties:
+      attributes:
+        type: string
+      dueDate:
+        type: string
+      duration:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      vocab:
+        items:
+          type: string
+        type: array
+    type: object
+  handler_student_tasks.GetTasksPaginationRes:
+    properties:
+      currentStreak:
+        type: integer
+      data:
+        $ref: '#/definitions/handler_student_tasks.TasksPaginationResponse'
+      message:
+        type: string
+      status:
+        type: boolean
+    type: object
+  handler_student_tasks.TasksPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      tasks:
+        items:
+          $ref: '#/definitions/handler_student_tasks.GetTaskRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
     type: object
   handler_teacher_classes_add.AddClassResModel:
     properties:
@@ -523,6 +766,8 @@ definitions:
     properties:
       attributes:
         type: string
+      completedTaskStudents:
+        type: integer
       dueDate:
         type: string
       duration:
@@ -531,6 +776,8 @@ definitions:
         type: string
       name:
         type: string
+      totalStudents:
+        type: integer
       vocab:
         items:
           type: string
@@ -622,17 +869,7 @@ definitions:
     type: object
   handler_teacher_teacherAuth_editProfile.EditProfileReqModel:
     properties:
-      academy:
-        type: string
-      dialCode:
-        type: string
-      firstName:
-        type: string
-      lastName:
-        type: string
       oldImageUrl:
-        type: string
-      phoneNumber:
         type: string
       role:
         type: string
@@ -663,8 +900,6 @@ definitions:
         type: string
       status:
         type: boolean
-      token:
-        type: string
     type: object
   handler_teacher_teacherAuth_verifyOtp.Response:
     properties:
@@ -740,12 +975,64 @@ paths:
             $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
       summary: Teacher Login
       tags:
-      - authentication
+      - common apis for student and teacher
   /api/profile/get-profile-data:
     get:
       consumes:
       - application/json
       description: Fetch data
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
+      summary: Fetch data
+      tags:
+      - common apis for student and teacher
+  /api/student/complete-task:
+    put:
+      consumes:
+      - application/json
+      description: Update task
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: taskId
+        in: query
+        name: taskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler_student_home_completeTask.CompleteTaskResDto'
+      summary: Update task
+      tags:
+      - students
+  /api/student/get-home-data:
+    get:
+      consumes:
+      - application/json
+      description: Fetch home data
       parameters:
       - description: Authentication header
         in: header
@@ -758,10 +1045,52 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
-      summary: Fetch data
+            $ref: '#/definitions/blabber_controller_handler_student_home_homeData.GetHomeResDto'
+      summary: Fetch home data
       tags:
-      - admin authorization
+      - students
+  /api/student/get-tasks:
+    get:
+      consumes:
+      - application/json
+      description: tasks listing
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Page no. to fetch the products for 1
+        in: query
+        name: page
+        type: integer
+      - description: Limit of products to fetch is 15
+        in: query
+        name: perPage
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler_student_tasks.GetTasksPaginationRes'
+      summary: tasks listing
+      tags:
+      - students
+  /api/student/get-upcomming-tasks:
+    get:
+      consumes:
+      - application/json
+      description: teacher data
+      responses:
+        "200":
+          description: OTP sent successfully
+          schema:
+            $ref: '#/definitions/handler_student_home_upcommingTasks.GetTasksResDto'
+      summary: home page
+      tags:
+      - students
   /api/teacher/add-class:
     post:
       consumes:
@@ -850,7 +1179,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_classes_delete.DeleteClassResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_delete.DeleteClassResModel'
       summary: delete class
       tags:
       - teacher
@@ -909,7 +1238,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
+            $ref: '#/definitions/handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
       summary: students listing
       tags:
       - teacher
@@ -948,7 +1277,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_task_listing.GetTasksPaginationRes'
+            $ref: '#/definitions/blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes'
       summary: tasks listing
       tags:
       - teacher
@@ -987,7 +1316,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes'
+            $ref: '#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes'
       summary: Fetch task detail
       tags:
       - teacher
@@ -1057,6 +1386,11 @@ paths:
         in: formData
         name: newProfileImage
         type: file
+      - description: role
+        in: query
+        name: role
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -1066,7 +1400,7 @@ paths:
             $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel'
       summary: Update profile
       tags:
-      - teacher
+      - common apis for student and teacher
   /api/verifyOtp:
     post:
       consumes:
@@ -1078,15 +1412,15 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel'
+          $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel'
       produces:
       - application/json
       responses:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel'
       summary: Teacher verify otp
       tags:
-      - authentication
+      - common apis for student and teacher
 swagger: "2.0"

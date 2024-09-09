@@ -14,7 +14,6 @@ import (
 func GetTeacherById(teacherId primitive.ObjectID) (*teacherEntity.Teacher, error) {
 
 	teacherColl := dataSource.GetCollection("teacher")
-	// Define the filter to find the document with the given phone number and dial code
 	filter := bson.M{"_id": teacherId}
 	teacherData := teacherEntity.Teacher{}
 	err := teacherColl.FindOne(context.Background(), filter).Decode(&teacherData)

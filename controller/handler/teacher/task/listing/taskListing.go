@@ -69,13 +69,23 @@ func FetchTasksListing(c *fiber.Ctx) error {
 	}
 
 	for _, task := range tasks {
+
+		completedCount := 0
+		for _, student := range task.Students {
+			if student.Status == "completed" {
+				completedCount++
+			}
+		}
+
 		taskRes := GetTaskRes{
-			Id:         task.ID,
-			Attributes: task.Attributes,
-			Name:       task.Name,
-			Vocab:      task.Vocab,
-			DueDate:    task.DueDate,
-			Duration:   task.Duration,
+			Id:                    task.ID,
+			Attributes:            task.Attributes,
+			Name:                  task.Name,
+			Vocab:                 task.Vocab,
+			DueDate:               task.DueDate,
+			Duration:              task.Duration,
+			TotalStudents:         int64(len(task.Students)),
+			CompletedTaskStudents: int64(completedCount),
 		}
 		response.Tasks = append(response.Tasks, taskRes)
 	}

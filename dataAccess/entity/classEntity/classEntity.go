@@ -18,8 +18,8 @@ type Class struct {
 	UpdatedAt time.Time          `bson:"updatedAt"`
 }
 type Students struct {
-	Id        primitive.ObjectID `json:"id"`
-	FirstName string             `json:"firstName"`
-	LastName  string             `json:"lastName"`
-	Image     string             `json:"image"`
+	Id        primitive.ObjectID `bson:"id"`
+	FirstName string             `bson:"firstName"`
+	LastName  string             `bson:"lastName"`
+	Image     string             `bson:"image"`
 }

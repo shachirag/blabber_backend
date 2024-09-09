@@ -4,6 +4,8 @@ import (
 	"blabber/dataAccess/entity/classEntity"
 	classes "blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/student"
+	"blabber/dataAccess/repo/task"
+	"context"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -54,6 +56,15 @@ func UpdateClass(c *fiber.Ctx) error {
 			Status:         false,
 			DevMessage:     "Invalid class ID format",
 			DisplayMessage: "Invalid request!",
+		})
+	}
+
+	err = task.CheckActivTaskByClassId(classObjID)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(EditClassResModel{
+			Status:         false,
+			DevMessage:     "Cannot edit class with active tasks: " + err.Error(),
+			DisplayMessage: "You cannot edit this class because there are active tasks.",
 		})
 	}
 
@@ -138,7 +149,7 @@ func UpdateClass(c *fiber.Ctx) error {
 		},
 	}
 
-	err = classes.UpdateClassInDB(filter, update)
+	err = classes.UpdateClassInDB(context.Background(), filter, update)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
 			Status:         false,

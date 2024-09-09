@@ -12,7 +12,7 @@ import (
 // TeacherLogin godoc
 // @Summary Teacher Login
 // @Description Login a teacher or student by phone number and send OTP
-// @Tags authentication
+// @Tags common apis for student and teacher
 // @Accept  json
 // @Produce  json
 // @Param request body TeacherLoginReqModel true "Login request"
@@ -73,7 +73,7 @@ func Login(c *fiber.Ctx) error {
 	}
 
 	if userFound {
-		fourDigitOtp := "1111"
+		fourDigitOtp := "11111"
 		res := request.ConvertTeacherLoginReqModelToEntity(fourDigitOtp)
 
 		err = otp.UpInsertOtp(res)

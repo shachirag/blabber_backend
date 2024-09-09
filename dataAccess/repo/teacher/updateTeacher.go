@@ -9,7 +9,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 )
 
-func UpdateTeacherInDB(filter bson.M, update bson.M) error {
+func UpdateTeacherInDB(ctx context.Context, filter bson.M, update bson.M) error {
 
 	updateRes, err := dataSource.GetCollection("teacher").UpdateOne(context.Background(), filter, update)
 	if err != nil {

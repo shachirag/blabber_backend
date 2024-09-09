@@ -13,11 +13,10 @@ import (
 
 func GetStudentById(studentId primitive.ObjectID) (*studentEntity.Student, error) {
 
-	teacherColl := dataSource.GetCollection("student")
-	// Define the filter to find the document with the given phone number and dial code
+	studentColl := dataSource.GetCollection("student")
 	filter := bson.M{"_id": studentId}
 	studentData := studentEntity.Student{}
-	err := teacherColl.FindOne(context.Background(), filter).Decode(&studentData)
+	err := studentColl.FindOne(context.Background(), filter).Decode(&studentData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, utility.ErrNotFound

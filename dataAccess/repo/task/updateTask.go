@@ -9,9 +9,9 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 )
 
-func UpdateTaskInDB(filter bson.M, update bson.M) error {
+func UpdateTaskInDB(ctx context.Context, filter bson.M, update bson.M) error {
 
-	updateRes, err := dataSource.GetCollection("task").UpdateOne(context.Background(), filter, update)
+	updateRes, err := dataSource.GetCollection("task").UpdateOne(ctx, filter, update)
 	if err != nil {
 		return fmt.Errorf("failed to update task data in MongoDB: %v", err)
 	}

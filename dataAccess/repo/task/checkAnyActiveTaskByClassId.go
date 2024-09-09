@@ -13,8 +13,9 @@ func CheckActivTaskByClassId(classId primitive.ObjectID) error {
 	taskColl := dataSource.GetCollection("task")
 
 	filter := bson.M{
-		"classId":   classId,
-		"isDeleted": false,
+		"classId":    classId,
+		"isDeleted":  false,
+		"taskStatus": "active",
 	}
 
 	count, err := taskColl.CountDocuments(context.Background(), filter)

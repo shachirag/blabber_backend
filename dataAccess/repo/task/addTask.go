@@ -6,8 +6,7 @@ import (
 	"context"
 )
 
-func InsertTaskData(taskData taskentity.Task) error {
-	ctx := context.Background()
+func InsertTaskData(ctx context.Context, taskData taskentity.Task) error {
 	_, err := dataSource.GetCollection("task").InsertOne(ctx, taskData)
 	return err
 }

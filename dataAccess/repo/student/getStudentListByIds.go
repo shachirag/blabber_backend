@@ -14,7 +14,7 @@ import (
 func GetStudentsByIds(studentIds []primitive.ObjectID) ([]*studentEntity.Student, error) {
 	studentColl := dataSource.GetCollection("student")
 	filter := bson.M{"_id": bson.M{"$in": studentIds}}
-	opts := options.Find().SetSort(bson.D{{"updatedAt", -1}})
+	opts := options.Find().SetSort(bson.D{{Key: "updatedAt", Value: -1}})
 
 	cursor, err := studentColl.Find(context.Background(), filter, opts)
 	if err != nil {

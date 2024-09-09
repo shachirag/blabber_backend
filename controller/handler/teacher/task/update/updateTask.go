@@ -2,6 +2,7 @@ package editTask
 
 import (
 	task "blabber/dataAccess/repo/task"
+	"context"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -85,7 +86,7 @@ func UpdateTask(c *fiber.Ctx) error {
 		},
 	}
 
-	err = task.UpdateTaskInDB(filter, update)
+	err = task.UpdateTaskInDB(context.Background(), filter, update)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(EditTaskResModel{
 			Status:         false,

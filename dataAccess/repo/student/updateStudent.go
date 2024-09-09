@@ -9,9 +9,9 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 )
 
-func UpdateStudentInDB(filter bson.M, update bson.M) error {
+func UpdateStudentInDB(ctx context.Context, filter bson.M, update bson.M) error {
 
-	updateRes, err := dataSource.GetCollection("student").UpdateOne(context.Background(), filter, update)
+	updateRes, err := dataSource.GetCollection("student").UpdateOne(ctx, filter, update)
 	if err != nil {
 		return fmt.Errorf("failed to update student data in MongoDB: %v", err)
 	}

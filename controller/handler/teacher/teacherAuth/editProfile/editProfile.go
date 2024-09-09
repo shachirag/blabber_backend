@@ -2,9 +2,13 @@ package editProfile
 
 import (
 	middleware "blabber/app/router/middleware"
+	"blabber/dataAccess/dataSource"
+	"blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/student"
+	"blabber/dataAccess/repo/task"
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
+	"context"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -12,17 +16,19 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Update profile
 // @Description Update profile
-// @Tags teacher
+// @Tags common apis for student and teacher
 // @Accept json
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
 // @Param teacher body EditProfileReqModel true "Update profile"
 // @Param newProfileImage formData file false "newProfileImage"
+// @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} EditProfileResModel
 // @Router /api/teacher/update-task/{id} [put]
@@ -44,7 +50,7 @@ func EditProfile(c *fiber.Ctx) error {
 		})
 	}
 
-	teacherData := middleware.GetCustomerMiddlewareData(c)
+	studentData := middleware.GetCustomerMiddlewareData(c)
 
 	formFile, err := c.FormFile("newProfileImage")
 	var imageURL string
@@ -74,45 +80,87 @@ func EditProfile(c *fiber.Ctx) error {
 		}
 	}
 
-	filter := bson.M{"_id": teacherData.CustomerId}
+	filter := bson.M{"_id": studentData.CustomerId}
 
 	var update bson.M
 	if data.Role == "teacher" {
 		update = bson.M{
 			"$set": bson.M{
-				"firstName":      data.FirstName,
-				"lastName":       data.LastName,
-				"profileImage":   imageURL,
-				"phone.dialCode": data.DialCode,
-				"phone.number":   data.PhoneNumber,
-				"academy":        data.Academy,
-				"updatedAt":      time.Now().UTC(),
+				"profileImage": imageURL,
+				"updatedAt":    time.Now().UTC(),
 			},
 		}
 	} else if data.Role == "student" {
 		update = bson.M{
 			"$set": bson.M{
-				"firstName":      data.FirstName,
-				"lastName":       data.LastName,
-				"profileImage":   imageURL,
-				"phone.dialCode": data.DialCode,
-				"phone.number":   data.PhoneNumber,
-				"updatedAt":      time.Now().UTC(),
+				"profileImage": imageURL,
+				"updatedAt":    time.Now().UTC(),
 			},
 		}
 	}
 
-	if data.Role == "teacher" {
-		err = teacher.UpdateTeacherInDB(filter, update)
-	} else if data.Role == "student" {
-		err = student.UpdateStudentInDB(filter, update)
-	} else {
-		return c.Status(fiber.StatusBadRequest).JSON(EditProfileResModel{
+	session, err := dataSource.GetMongoClient().StartSession()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(EditProfileResModel{
 			Status:         false,
-			DevMessage:     "Invalid role",
-			DisplayMessage: "Invalid role specified",
+			DevMessage:     "Failed to start session",
+			DisplayMessage: "Failed to start session",
 		})
 	}
+	defer session.EndSession(context.Background())
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		if data.Role == "teacher" {
+			err = teacher.UpdateTeacherInDB(sessCtx, filter, update)
+			if err != nil {
+				return nil, err
+			}
+		} else if data.Role == "student" {
+			err = student.UpdateStudentInDB(sessCtx, filter, update)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			return nil, err
+		}
+
+		updateStudentFilter := bson.M{
+			"students": bson.M{
+				"$elemMatch": bson.M{
+					"id": studentData.CustomerId,
+				},
+			},
+		}
+
+		updateStudentUpdate := bson.M{
+			"$set": bson.M{
+				"students.$.image": imageURL,
+			},
+		}
+
+		err = task.UpdateTasksInDB(sessCtx, updateStudentFilter, updateStudentUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, err
+		}
+
+		err = classes.UpdateClassesInDB(sessCtx, updateStudentFilter, updateStudentUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, err
+		}
+
+		return nil, nil
+	}
+
+	_, err = session.WithTransaction(context.Background(), callback)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(EditProfileResModel{
+			Status:         false,
+			DevMessage:     "Failed to end session" + err.Error(),
+			DisplayMessage: "Failed to end session",
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(EditProfileResModel{
 		Status:         true,
 		DevMessage:     "Data Updated Successfully",

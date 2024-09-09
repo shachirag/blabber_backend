@@ -19,9 +19,9 @@ func GetActiveTaskCountByClassIds(classIds []primitive.ObjectID) (map[primitive.
 		"isDeleted":  false,
 	}
 
-	opts := options.Find().SetSort(bson.D{{"updatedAt", -1}})
+	opts := options.Find().SetSort(bson.D{{Key: "updatedAt", Value: -1}})
 
-	cursor, err := taskColl.Find(context.Background(), filter,opts)
+	cursor, err := taskColl.Find(context.Background(), filter, opts)
 	if err != nil {
 		return nil, err
 	}

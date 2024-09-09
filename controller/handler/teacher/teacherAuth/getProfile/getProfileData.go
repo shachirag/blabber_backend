@@ -12,11 +12,11 @@ import (
 
 // @Summary Fetch data
 // @Description Fetch data
-// @Tags admin authorization
+// @Tags common apis for student and teacher
 // @Accept application/json
 //
 //	@Param Authorization header	string true	"Authentication header"
-//
+// @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} verifyOtp.TeacherVerifyResModel
 // @Router /api/profile/get-profile-data [get]
@@ -59,9 +59,32 @@ func FetchProfileData(c *fiber.Ctx) error {
 				DisplayMessage: "There's an issue while verifying OTP!",
 			})
 		}
+		assignedClass, err := teacher.FetchClassesForStudent(studentEntity.ID)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(verifyOtp.TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "Error fetching assigned teacher: " + err.Error(),
+				DisplayMessage: "Error fetching teacher details",
+			})
+		}
+
+		teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(verifyOtp.TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "No Teacher found: " + err.Error(),
+				DisplayMessage: "No Teacher found",
+			})
+		}
+
+		studentModel := commonModels.StudentEntityToModel(studentEntity)
+		if teacher != nil {
+			studentModel.AssignedTeacher = commonModels.TeacherEntityToAssignedTeacher(teacher)
+		}
+
 		finalResponse = verifyOtp.Response{
 			TeacherResponse: nil,
-			StudentResponse: commonModels.StudentEntityToModel(studentEntity),
+			StudentResponse: studentModel,
 		}
 	} else {
 		return c.Status(fiber.StatusBadRequest).JSON(verifyOtp.TeacherVerifyResModel{

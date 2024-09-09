@@ -15,8 +15,18 @@ type Task struct {
 	TeacherId  primitive.ObjectID `bson:"teacherId"`
 	Duration   string             `bson:"duration"`
 	Name       string             `bson:"name"`
+	Students   []Students         `bson:"students"`
 	IsDeleted  bool               `bson:"isDeleted"`
 	UpdatedAt  time.Time          `bson:"updatedAt"`
 	Vocab      []string           `bson:"vocab"`
 	TaskStatus string             `bson:"taskStatus"`
+}
+
+type Students struct {
+	Id          primitive.ObjectID `bson:"id"`
+	FirstName   string             `bson:"firstName"`
+	LastName    string             `bson:"lastName"`
+	Image       string             `bson:"image"`
+	Status      string             `bson:"status"`
+	CompletedAt *time.Time         `bson:"completedAt,omitempty"`
 }
