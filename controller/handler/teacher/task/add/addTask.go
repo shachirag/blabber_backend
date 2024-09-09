@@ -3,14 +3,17 @@ package addTask
 import (
 	middleware "blabber/app/router/middleware"
 	"blabber/dataAccess/dataSource"
+	"blabber/dataAccess/entity/streakEntity"
 	taskentity "blabber/dataAccess/entity/taskEntity"
 	classes "blabber/dataAccess/repo/classes"
+	"blabber/dataAccess/repo/streak"
 	task "blabber/dataAccess/repo/task"
 	"context"
 	"fmt"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -21,17 +24,14 @@ import (
 // @Accept  json
 // @Produce  json
 //
-//	@Param Authorization header	string true	"Authentication header"
+// @Param Authorization header string true "Authentication header"
 //
 // @Param teacher body AddTaskReqModel true "add task"
 // @Produce json
 // @Success 200 {object} AddTaskResModel
 // @Router /api/teacher/add-task [post]
 func AddTask(c *fiber.Ctx) error {
-
-	var (
-		data AddTaskReqModel
-	)
+	var data AddTaskReqModel
 
 	err := c.BodyParser(&data)
 	if err != nil {
@@ -66,19 +66,32 @@ func AddTask(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(AddTaskResModel{
 			Status:         false,
-			DevMessage:     "No student found: " + err.Error(),
-			DisplayMessage: "There's an issue while verifying OTP!",
+			DevMessage:     "Class not found: " + err.Error(),
+			DisplayMessage: "Class not found",
 		})
 	}
 
 	var studentsData []taskentity.Students
-	for _, student := range classEntity.Students {
+	var streakData []streakEntity.Streak
+	studentIDs := make([]primitive.ObjectID, len(classEntity.Students))
+
+	for i, student := range classEntity.Students {
 		studentsData = append(studentsData, taskentity.Students{
 			Id:        student.Id,
 			FirstName: student.FirstName,
 			LastName:  student.LastName,
 			Image:     student.Image,
 			Status:    "pending",
+		})
+
+		studentIDs[i] = student.Id
+		streakData = append(streakData, streakEntity.Streak{
+			Id:            primitive.NewObjectID(),
+			StudentId:     student.Id,
+			CurrentStreak: 0,
+			BestStreak:    0,
+			CreatedAt:     time.Now().UTC(),
+			UpdatedAt:     time.Now().UTC(),
 		})
 	}
 
@@ -108,10 +121,35 @@ func AddTask(c *fiber.Ctx) error {
 	defer session.EndSession(context.Background())
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-
-		err = task.InsertTaskData(sessCtx,taskData)
+		err = task.InsertTaskData(sessCtx, taskData)
 		if err != nil {
-			return nil,err
+			return nil, err
+		}
+
+		// Check for existing streaks
+		filter := bson.M{"studentId": bson.M{"$in": studentIDs}}
+		existingStreaks, err := streak.GetStreaks(sessCtx, filter)
+		if err != nil {
+			return nil, fmt.Errorf("failed to retrieve existing streaks: %w", err)
+		}
+
+		existingStudentIDs := make(map[primitive.ObjectID]struct{})
+		for _, s := range existingStreaks {
+			existingStudentIDs[s.StudentId] = struct{}{}
+		}
+
+		var newStreakData []streakEntity.Streak
+		for _, sd := range streakData {
+			if _, exists := existingStudentIDs[sd.StudentId]; !exists {
+				newStreakData = append(newStreakData, sd)
+			}
+		}
+
+		if len(newStreakData) > 0 {
+			_, err := streak.InsertManyStreakData(sessCtx, newStreakData)
+			if err != nil {
+				return nil, fmt.Errorf("failed to insert streaks: %w", err)
+			}
 		}
 
 		return nil, nil

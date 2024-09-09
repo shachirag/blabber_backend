@@ -3,7 +3,6 @@ package completeTask
 import (
 	middleware "blabber/app/router/middleware"
 	"blabber/dataAccess/dataSource"
-	streakEntity "blabber/dataAccess/entity/streakEntity"
 	"blabber/dataAccess/repo/streak"
 	"blabber/dataAccess/repo/task"
 	"context"
@@ -90,52 +89,37 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 		}
 
 		streakData, err := streak.GetStreakById(sessCtx, studentData.CustomerId)
-		if err == mongo.ErrNoDocuments {
-			currentTime := time.Now().UTC()
-
-			newStreak := streakEntity.Streak{
-				StudentId:     studentData.CustomerId,
-				CurrentStreak: 1,
-				BestStreak:    1,
-				UpdatedAt:     currentTime,
-			}
-
-			err = streak.InsertNewStreakInDB(sessCtx, newStreak)
-			if err != nil {
-				return nil, fmt.Errorf("failed to insert streak: %w", err)
-			}
-
-		} else if err != nil {
+		if err != nil {
 			return nil, fmt.Errorf("failed to retrieve streak data: %w", err)
-		} else {
-			currentTime := time.Now().UTC()
-			currentStreak := streakData.CurrentStreak
-			bestStreak := streakData.BestStreak
+		}
 
-			timeSinceLastTask := currentTime.Sub(streakData.UpdatedAt)
+		currentTime := time.Now().UTC()
+		currentStreak := streakData.CurrentStreak
+		bestStreak := streakData.BestStreak
 
-			if timeSinceLastTask > 24*time.Hour {
-				currentStreak = 0
-			}
+		timeSinceLastTask := currentTime.Sub(streakData.UpdatedAt)
 
-			currentStreak += 1
+		if timeSinceLastTask > 24*time.Hour {
+			currentStreak = 0
+		}
 
-			if currentStreak > bestStreak {
-				bestStreak = currentStreak
-			}
+		currentStreak += 1
 
-			streakUpdate := bson.M{
-				"$set": bson.M{
-					"currentStreak": currentStreak,
-					"bestStreak":    bestStreak,
-					"updatedAt":     currentTime,
-				},
-			}
+		if currentStreak > bestStreak {
+			bestStreak = currentStreak
+		}
 
-			err = streak.UpdateStreakInDB(sessCtx, streakFilter, streakUpdate)
-			if err != nil {
-				return nil, fmt.Errorf("failed to update streak: %w", err)
-			}
+		streakUpdate := bson.M{
+			"$set": bson.M{
+				"currentStreak": currentStreak,
+				"bestStreak":    bestStreak,
+				"updatedAt":     currentTime,
+			},
+		}
+
+		err = streak.UpdateStreakInDB(sessCtx, streakFilter, streakUpdate)
+		if err != nil {
+			return nil, fmt.Errorf("failed to update streak: %w", err)
 		}
 
 		return nil, nil

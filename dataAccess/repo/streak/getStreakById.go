@@ -14,7 +14,7 @@ import (
 func GetStreakById(ctx context.Context, studentId primitive.ObjectID) (*streakEntity.Streak, error) {
 
 	streakColl := dataSource.GetCollection("streak")
-	filter := bson.M{"_id": studentId}
+	filter := bson.M{"studentId": studentId}
 	streakData := streakEntity.Streak{}
 	err := streakColl.FindOne(context.Background(), filter).Decode(&streakData)
 	if err != nil {
