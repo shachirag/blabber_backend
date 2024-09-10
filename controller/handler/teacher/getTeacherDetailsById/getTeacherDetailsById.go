@@ -67,6 +67,7 @@ func GetTeacherDetailById(c *fiber.Ctx) error {
 			ClassName:  class.ClassName,
 			ClassImage: class.ClassIcon,
 			ActiveTask: activeTaskCount,
+			Grade:      class.Grade,
 		}
 
 		response.ClassDetails[i].StudentDetails = make([]StudentDetails, len(class.Students))

@@ -1,7 +1,7 @@
 package taskDetail
 
 import (
-	taskentity "blabber/dataAccess/entity/taskEntity"
+	"blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/task"
 
 	"github.com/gofiber/fiber/v2"
@@ -56,7 +56,18 @@ func FetchTaskDetail(c *fiber.Ctx) error {
 		})
 	}
 
+	classEntity, err := classes.GetClassById(taskEntity.ClassID)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(GetTasksDetailRes{
+			Status:         false,
+			DevMessage:     "Class not found: " + err.Error(),
+			DisplayMessage: "Class not found",
+		})
+	}
+
 	taskDetailResponse := convertTaskEntityToResponse(*taskEntity)
+	taskDetailResponse.ClassAssignTo = classEntity.ClassName
+	taskDetailResponse.ClassIcon = classEntity.ClassIcon
 
 	return c.Status(fiber.StatusOK).JSON(GetTasksDetailRes{
 		Status:         true,
@@ -64,18 +75,4 @@ func FetchTaskDetail(c *fiber.Ctx) error {
 		DisplayMessage: "Data Fetched Successfully",
 		Data:           taskDetailResponse,
 	})
-}
-
-func convertTaskEntityToResponse(taskEntity taskentity.Task) TasksDetailResponse {
-	return TasksDetailResponse{
-		ID:         taskEntity.ID,
-		Attributes: taskEntity.Attributes,
-		CreatedAt:  taskEntity.CreatedAt,
-		DueDate:    taskEntity.DueDate,
-		Duration:   taskEntity.Duration,
-		Name:       taskEntity.Name,
-		UpdatedAt:  taskEntity.UpdatedAt,
-		Vocab:      taskEntity.Vocab,
-		TaskStatus: taskEntity.TaskStatus,
-	}
 }

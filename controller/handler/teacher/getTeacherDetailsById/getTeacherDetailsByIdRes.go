@@ -14,6 +14,7 @@ type ClassDetails struct {
 	StudentDetails []StudentDetails   `json:"studentDetails"`
 	ClassImage     string             `json:"classImage"`
 	ActiveTask     int                `json:"activeTask"`
+	Grade          string             `json:"grade"`
 }
 type StudentDetails struct {
 	Id        primitive.ObjectID `json:"id"`

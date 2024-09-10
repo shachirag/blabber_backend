@@ -84,6 +84,32 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 			return nil, fmt.Errorf("failed to update task: %w", err)
 		}
 
+		taskData, err := task.GetTaskById(taskObjID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to retrieve task: %w", err)
+		}
+
+		allCompleted := true
+		for _, student := range taskData.Students {
+			if student.Status != "completed" {
+				allCompleted = false
+				break
+			}
+		}
+
+		if allCompleted {
+			err = task.UpdateTaskInDB(sessCtx, bson.M{"_id": taskObjID}, bson.M{
+				"$set": bson.M{
+					"taskStatus": "ended",
+					"updatedAt":  time.Now().UTC(),
+				},
+			})
+			if err != nil {
+				return nil, fmt.Errorf("failed to update task status to ended: %w", err)
+			}
+		}
+
+
 		streakFilter := bson.M{
 			"studentId": studentData.CustomerId,
 		}

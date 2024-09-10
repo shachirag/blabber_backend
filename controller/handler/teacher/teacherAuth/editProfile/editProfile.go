@@ -9,7 +9,6 @@ import (
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
 	"context"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -26,26 +25,22 @@ import (
 //
 //	@Param Authorization header	string true	"Authentication header"
 //
-// @Param teacher body EditProfileReqModel true "Update profile"
+// @Param teacher formData EditProfileReqModel true "Update profile"
 // @Param newProfileImage formData file false "newProfileImage"
-// @Param role query string true "role"
 // @Produce json
 // @Success 200 {object} EditProfileResModel
-// @Router /api/teacher/update-task/{id} [put]
+// @Router /api/teacher/edit-profile [put]
 func EditProfile(c *fiber.Ctx) error {
 
 	var (
 		data EditProfileReqModel
 	)
 
-	dataStr := c.FormValue("data")
-	dataBytes := []byte(dataStr)
-
-	err := json.Unmarshal(dataBytes, &data)
+	err := c.BodyParser(&data)
 	if err != nil {
-		return c.Status(500).JSON(EditProfileResModel{
+		return c.Status(fiber.StatusInternalServerError).JSON(EditProfileResModel{
 			Status:         false,
-			DevMessage:     "Error while parsing body: " + err.Error(),
+			DevMessage:     "Failed to parse request body: " + err.Error(),
 			DisplayMessage: "Invalid Request",
 		})
 	}

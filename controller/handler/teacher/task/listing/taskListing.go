@@ -79,7 +79,8 @@ func FetchTasksListing(c *fiber.Ctx) error {
 
 		taskRes := GetTaskRes{
 			Id:                    task.ID,
-			Attributes:            task.Attributes,
+			TaskTopic:             task.TaskTopic,
+			TaskIcon:              task.TaskIcon,
 			Name:                  task.Name,
 			Vocab:                 task.Vocab,
 			DueDate:               task.DueDate,

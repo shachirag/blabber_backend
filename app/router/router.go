@@ -2,6 +2,11 @@ package router
 
 import (
 	middleware "blabber/app/router/middleware"
+	completeTask "blabber/controller/handler/student/home/completeTask"
+	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
+	homeData "blabber/controller/handler/student/home/homeData"
+	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
+	tasks "blabber/controller/handler/student/tasks"
 	addClass "blabber/controller/handler/teacher/classes/add"
 	deleteClass "blabber/controller/handler/teacher/classes/delete"
 	studentsListing "blabber/controller/handler/teacher/classes/studentsListing"
@@ -10,11 +15,9 @@ import (
 	addTask "blabber/controller/handler/teacher/task/add"
 	deleteTask "blabber/controller/handler/teacher/task/delete"
 	taskListing "blabber/controller/handler/teacher/task/listing"
-	tasks "blabber/controller/handler/student/tasks"
-	homeData "blabber/controller/handler/student/home/homeData"
-	completeTask "blabber/controller/handler/student/home/completeTask"
-	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
 	taskDetail "blabber/controller/handler/teacher/task/taskDetail"
+	taskTopicListing "blabber/controller/handler/teacher/task/taskTopicsListing"
+	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
 	editTask "blabber/controller/handler/teacher/task/update"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
 	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
@@ -31,6 +34,8 @@ func AuthRouter(app *fiber.App) {
 	api := app.Group("/api")
 	api.Post("login", teacherAuth.Login)
 	api.Post("verifyOtp", verifyOtp.VerifyOtp)
+	api.Get("task-topics", taskTopicListing.GetTaskTopicsHandler)
+	api.Get("get-vocabularies", vocabularies.GetTaskTopicsHandler)
 
 	secret := os.Getenv("JWT_SECRET_KEY")
 	jwt := middleware.NewAuthMiddleware(secret)
@@ -62,6 +67,7 @@ func AuthRouter(app *fiber.App) {
 	student.Use(jwt, middleware.CustomerData)
 	student.Get("get-tasks", tasks.FetchTasksListing)
 	student.Get("get-upcomming-tasks", upcommingTasks.GetUpcommingTasks)
+	student.Get("get-upcomming-tasks-dates", getCalenderData.GetUpcommingTasksDates)
 	student.Get("get-home-data", homeData.FetchHomeData)
 	student.Put("complete-task", completeTask.UpdateStudentTaskStatus)
 }

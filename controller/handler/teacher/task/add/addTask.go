@@ -98,7 +98,8 @@ func AddTask(c *fiber.Ctx) error {
 	taskData := taskentity.Task{
 		ID:         primitive.NewObjectID(),
 		TeacherId:  teacherData.CustomerId,
-		Attributes: data.Attributes,
+		TaskTopic:  data.TaskTopic,
+		TaskIcon:   data.TaskIcon,
 		Duration:   data.Duration,
 		ClassID:    data.ClassId,
 		DueDate:    dueDate,

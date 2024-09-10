@@ -8,7 +8,8 @@ import (
 
 type Task struct {
 	ID         primitive.ObjectID `bson:"_id"`
-	Attributes string             `bson:"attributes"`
+	TaskTopic  string             `bson:"taskTopic"`
+	TaskIcon   string             `bson:"taskIcon"`
 	ClassID    primitive.ObjectID `bson:"classId"`
 	CreatedAt  time.Time          `bson:"createdAt"`
 	DueDate    time.Time          `bson:"dueDate"`

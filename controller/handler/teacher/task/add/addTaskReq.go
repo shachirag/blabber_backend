@@ -4,7 +4,8 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type AddTaskReqModel struct {
 	TaskName   string             `json:"taskName"`
-	Attributes string             `json:"attributes"`
+	TaskTopic  string             `json:"taskTopic"`
+	TaskIcon   string             `json:"taskIcon"`
 	Vocabulary []string           `json:"vocabulary"`
 	Duration   string             `json:"duration"`
 	DueDate    string             `json:"dueDate"`

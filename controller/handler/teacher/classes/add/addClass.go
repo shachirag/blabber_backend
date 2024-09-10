@@ -28,7 +28,7 @@ func AddClass(c *fiber.Ctx) error {
 
 	var (
 		data      AddClassReqModel
-		classIcon string
+		// classIcon string
 	)
 
 	err := c.BodyParser(&data)
@@ -133,7 +133,7 @@ func AddClass(c *fiber.Ctx) error {
 		IsDeleted: false,
 		Students:  students,
 		TeacherID: teacherData.CustomerId,
-		ClassIcon: classIcon,
+		ClassIcon: "https://cdn-icons-png.flaticon.com/512/5003/5003987.png",
 		UpdatedAt: time.Now().UTC(),
 		CreatedAt: time.Now().UTC(),
 	}

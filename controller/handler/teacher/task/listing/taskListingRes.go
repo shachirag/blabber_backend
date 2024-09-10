@@ -22,7 +22,8 @@ type TasksPaginationResponse struct {
 
 type GetTaskRes struct {
 	Id                    primitive.ObjectID `json:"id"`
-	Attributes            string             `json:"attributes"`
+	TaskTopic             string             `json:"taskTopic"`
+	TaskIcon              string             `json:"taskIcon"`
 	Name                  string             `json:"name"`
 	Vocab                 []string           `json:"vocab"`
 	DueDate               time.Time          `json:"dueDate"`
