@@ -441,15 +441,17 @@ definitions:
     type: object
   blabber_controller_handler_teacher_task_update.EditTaskReqModel:
     properties:
-      attributes:
-        type: string
       classId:
         type: string
       dueDate:
         type: string
       duration:
         type: string
+      taskIcon:
+        type: string
       taskName:
+        type: string
+      taskTopic:
         type: string
       vocabulary:
         items:
@@ -913,15 +915,17 @@ definitions:
     type: object
   handler_teacher_task_update.EditTaskReqModel:
     properties:
-      attributes:
-        type: string
       classId:
         type: string
       dueDate:
         type: string
       duration:
         type: string
+      taskIcon:
+        type: string
       taskName:
+        type: string
+      taskTopic:
         type: string
       vocabulary:
         items:
@@ -1049,26 +1053,26 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel'
+          $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginReqModel'
       produces:
       - application/json
       responses:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "400":
           description: Phone number not found
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "404":
           description: Error while parsing request body
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
         "500":
           description: Internal server error during login
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel'
       summary: Teacher Login
       tags:
       - common apis for student and teacher
@@ -1120,7 +1124,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_student_home_completeTask.CompleteTaskResDto'
+            $ref: '#/definitions/handler_student_home_completeTask.CompleteTaskResDto'
       summary: Update task
       tags:
       - students
@@ -1141,7 +1145,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_student_home_homeData.GetHomeResDto'
+            $ref: '#/definitions/blabber_controller_handler_student_home_homeData.GetHomeResDto'
       summary: Fetch home data
       tags:
       - students
@@ -1167,7 +1171,7 @@ paths:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/blabber_controller_handler_student_home_getCalenderData.GetCalenderResDto'
+            $ref: '#/definitions/handler_student_home_getCalenderData.GetCalenderResDto'
       summary: home page
       tags:
       - students
@@ -1220,7 +1224,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_classes_add.AddClassResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel'
       summary: Add Classes
       tags:
       - teacher
@@ -1274,7 +1278,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_classes_delete.DeleteClassResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_delete.DeleteClassResModel'
       summary: delete class
       tags:
       - teacher
@@ -1300,7 +1304,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel'
+            $ref: '#/definitions/handler_teacher_task_delete.DeleteTaskResModel'
       summary: delete task
       tags:
       - teacher
@@ -1331,7 +1335,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel'
+            $ref: '#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel'
       summary: Update profile
       tags:
       - common apis for student and teacher
@@ -1364,7 +1368,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
+            $ref: '#/definitions/handler_teacher_classes_studentsListing.GetStudentsPaginationRes'
       summary: students listing
       tags:
       - teacher
@@ -1403,7 +1407,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_task_listing.GetTasksPaginationRes'
+            $ref: '#/definitions/blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes'
       summary: tasks listing
       tags:
       - teacher
@@ -1416,7 +1420,7 @@ paths:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
+            $ref: '#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes'
       summary: home page
       tags:
       - teacher
@@ -1442,7 +1446,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes'
+            $ref: '#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes'
       summary: Fetch task detail
       tags:
       - teacher
@@ -1487,7 +1491,7 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler_teacher_classes_update.EditClassResModel'
+            $ref: '#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel'
       summary: Update class
       tags:
       - teacher
@@ -1512,14 +1516,14 @@ paths:
         name: teacher
         required: true
         schema:
-          $ref: '#/definitions/blabber_controller_handler_teacher_task_update.EditTaskReqModel'
+          $ref: '#/definitions/handler_teacher_task_update.EditTaskReqModel'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/blabber_controller_handler_teacher_task_update.EditTaskResModel'
+            $ref: '#/definitions/handler_teacher_task_update.EditTaskResModel'
       summary: Update task
       tags:
       - teacher

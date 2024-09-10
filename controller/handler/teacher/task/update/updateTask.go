@@ -77,12 +77,13 @@ func UpdateTask(c *fiber.Ctx) error {
 
 	update := bson.M{
 		"$set": bson.M{
-			"attributes": data.Attributes,
-			"dueDate":    dueDate,
-			"duration":   data.Duration,
-			"name":       data.TaskName,
-			"vocab":      data.Vocabulary,
-			"updatedAt":  time.Now().UTC(),
+			"taskTopic": data.TaskTopic,
+			"taskIcon":  data.TaskIcon,
+			"dueDate":   dueDate,
+			"duration":  data.Duration,
+			"name":      data.TaskName,
+			"vocab":     data.Vocabulary,
+			"updatedAt": time.Now().UTC(),
 		},
 	}
 

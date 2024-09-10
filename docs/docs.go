@@ -71,7 +71,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginReqModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginReqModel"
                         }
                     }
                 ],
@@ -79,25 +79,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
                         }
                     },
                     "400": {
                         "description": "Phone number not found",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
                         }
                     },
                     "404": {
                         "description": "Error while parsing request body",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
                         }
                     },
                     "500": {
                         "description": "Internal server error during login",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_login.TeacherLoginResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_login.TeacherLoginResModel"
                         }
                     }
                 }
@@ -175,7 +175,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_student_home_completeTask.CompleteTaskResDto"
+                            "$ref": "#/definitions/handler_student_home_completeTask.CompleteTaskResDto"
                         }
                     }
                 }
@@ -207,7 +207,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_student_home_homeData.GetHomeResDto"
+                            "$ref": "#/definitions/blabber_controller_handler_student_home_homeData.GetHomeResDto"
                         }
                     }
                 }
@@ -247,7 +247,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_student_home_getCalenderData.GetCalenderResDto"
+                            "$ref": "#/definitions/handler_student_home_getCalenderData.GetCalenderResDto"
                         }
                     }
                 }
@@ -328,7 +328,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel"
                         }
                     }
                 }
@@ -409,7 +409,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_delete.DeleteClassResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_delete.DeleteClassResModel"
                         }
                     }
                 }
@@ -448,7 +448,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_delete.DeleteTaskResModel"
+                            "$ref": "#/definitions/handler_teacher_task_delete.DeleteTaskResModel"
                         }
                     }
                 }
@@ -496,7 +496,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel"
+                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel"
                         }
                     }
                 }
@@ -546,7 +546,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_studentsListing.GetStudentsPaginationRes"
+                            "$ref": "#/definitions/handler_teacher_classes_studentsListing.GetStudentsPaginationRes"
                         }
                     }
                 }
@@ -604,7 +604,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_listing.GetTasksPaginationRes"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes"
                         }
                     }
                 }
@@ -624,7 +624,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_getTeacherDetailsById.GetTeacherDetailsByIdRes"
                         }
                     }
                 }
@@ -663,7 +663,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes"
                         }
                     }
                 }
@@ -732,7 +732,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel"
                         }
                     }
                 }
@@ -772,7 +772,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_update.EditTaskReqModel"
+                            "$ref": "#/definitions/handler_teacher_task_update.EditTaskReqModel"
                         }
                     }
                 ],
@@ -780,7 +780,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_update.EditTaskResModel"
+                            "$ref": "#/definitions/handler_teacher_task_update.EditTaskResModel"
                         }
                     }
                 }
@@ -1500,9 +1500,6 @@ const docTemplate = `{
         "blabber_controller_handler_teacher_task_update.EditTaskReqModel": {
             "type": "object",
             "properties": {
-                "attributes": {
-                    "type": "string"
-                },
                 "classId": {
                     "type": "string"
                 },
@@ -1512,7 +1509,13 @@ const docTemplate = `{
                 "duration": {
                     "type": "string"
                 },
+                "taskIcon": {
+                    "type": "string"
+                },
                 "taskName": {
+                    "type": "string"
+                },
+                "taskTopic": {
                     "type": "string"
                 },
                 "vocabulary": {
@@ -2227,9 +2230,6 @@ const docTemplate = `{
         "handler_teacher_task_update.EditTaskReqModel": {
             "type": "object",
             "properties": {
-                "attributes": {
-                    "type": "string"
-                },
                 "classId": {
                     "type": "string"
                 },
@@ -2239,7 +2239,13 @@ const docTemplate = `{
                 "duration": {
                     "type": "string"
                 },
+                "taskIcon": {
+                    "type": "string"
+                },
                 "taskName": {
+                    "type": "string"
+                },
+                "taskTopic": {
                     "type": "string"
                 },
                 "vocabulary": {
