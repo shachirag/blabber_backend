@@ -6,17 +6,20 @@ import (
 	"context"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func FetchStudentsFromDB(page, limit int, serachByName string) ([]studentEntity.Student, int64, error) {
+func FetchStudentsFromDB(page, limit int, serachByName string, teacherId primitive.ObjectID) ([]studentEntity.Student, int64, error) {
 
 	ctx := context.Background()
 
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"updatedAt": -1})
 
-	filter := bson.M{}
+	filter := bson.M{
+		"teacherId": teacherId,
+	}
 
 	if serachByName != "" {
 		filter["firstName"] = bson.M{"$regex": serachByName, "$options": "i"}

@@ -1,6 +1,7 @@
 package studentsListing
 
 import (
+	middleware "blabber/app/router/middleware"
 	"blabber/dataAccess/repo/student"
 	"math"
 	"strconv"
@@ -28,8 +29,9 @@ func FetchStudentsListing(c *fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("perPage", "15"))
 
 	searchByName := c.Query("search", "")
+	studentData := middleware.GetCustomerMiddlewareData(c)
 
-	students, totalCount, err := student.FetchStudentsFromDB(page, limit, searchByName)
+	students, totalCount, err := student.FetchStudentsFromDB(page, limit, searchByName, studentData.CustomerId)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(GetStudentsPaginationRes{
