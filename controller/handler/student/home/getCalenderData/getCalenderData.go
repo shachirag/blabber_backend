@@ -30,6 +30,15 @@ func GetUpcommingTasksDates(c *fiber.Ctx) error {
 
 	taskModel := TaskEntityToModel(upcomingTasks)
 
+	if len(taskModel) == 0 {
+		return c.Status(fiber.StatusOK).JSON(GetCalenderResDto{
+			Status:         true,
+			DevMessage:     "No Data Found",
+			DisplayMessage: "No Data Found",
+			Data:           []GetCalenderRes{},
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(GetCalenderResDto{
 		Status:         true,
 		DevMessage:     "Success",

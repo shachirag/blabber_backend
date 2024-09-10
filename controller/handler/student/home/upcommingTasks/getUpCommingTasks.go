@@ -2,7 +2,9 @@ package upcommingTasks
 
 import (
 	middleware "blabber/app/router/middleware"
+	"blabber/dataAccess/repo/streak"
 	task "blabber/dataAccess/repo/task"
+	"context"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -28,10 +30,32 @@ func GetUpcommingTasks(c *fiber.Ctx) error {
 
 	taskModel := TaskEntityToModel(taskEntity)
 
+	streakEntity, err := streak.GetStreakById(context.Background(), studentData.CustomerId)
+	if err != nil {
+		return c.Status(fiber.StatusOK).JSON(GetTasksResDto{
+			Status:         true,
+			DevMessage:     "Success",
+			DisplayMessage: "Data fetched successfully",
+			CurrentStreak:  0,
+			Data:           taskModel,
+		})
+	}
+
+	if len(taskModel) == 0 {
+		return c.Status(fiber.StatusOK).JSON(GetTasksResDto{
+			Status:         true,
+			DevMessage:     "No Data Found",
+			DisplayMessage: "No Data Found",
+			Data:           []GetTaskRes{},
+			CurrentStreak:  streakEntity.CurrentStreak,
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(GetTasksResDto{
 		Status:         true,
 		DevMessage:     "Success",
 		DisplayMessage: "Data fetched successfully",
 		Data:           taskModel,
+		CurrentStreak:  streakEntity.CurrentStreak,
 	})
 }

@@ -101,6 +101,7 @@ func AddTask(c *fiber.Ctx) error {
 		TaskTopic:  data.TaskTopic,
 		TaskIcon:   data.TaskIcon,
 		Duration:   data.Duration,
+		Name:       data.TaskName,
 		ClassID:    data.ClassId,
 		DueDate:    dueDate,
 		IsDeleted:  false,
@@ -127,7 +128,6 @@ func AddTask(c *fiber.Ctx) error {
 			return nil, err
 		}
 
-		// Check for existing streaks
 		filter := bson.M{"studentId": bson.M{"$in": studentIDs}}
 		existingStreaks, err := streak.GetStreaks(sessCtx, filter)
 		if err != nil {

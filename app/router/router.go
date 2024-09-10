@@ -6,7 +6,6 @@ import (
 	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
 	homeData "blabber/controller/handler/student/home/homeData"
 	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
-	tasks "blabber/controller/handler/student/tasks"
 	addClass "blabber/controller/handler/teacher/classes/add"
 	deleteClass "blabber/controller/handler/teacher/classes/delete"
 	studentsListing "blabber/controller/handler/teacher/classes/studentsListing"
@@ -17,8 +16,8 @@ import (
 	taskListing "blabber/controller/handler/teacher/task/listing"
 	taskDetail "blabber/controller/handler/teacher/task/taskDetail"
 	taskTopicListing "blabber/controller/handler/teacher/task/taskTopicsListing"
-	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
 	editTask "blabber/controller/handler/teacher/task/update"
+	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
 	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
 	teacherAuth "blabber/controller/handler/teacher/teacherAuth/login"
@@ -65,7 +64,7 @@ func AuthRouter(app *fiber.App) {
 	// students
 	student := api.Group("/student")
 	student.Use(jwt, middleware.CustomerData)
-	student.Get("get-tasks", tasks.FetchTasksListing)
+	// student.Get("get-tasks", tasks.FetchTasksListing)
 	student.Get("get-upcomming-tasks", upcommingTasks.GetUpcommingTasks)
 	student.Get("get-upcomming-tasks-dates", getCalenderData.GetUpcommingTasksDates)
 	student.Get("get-home-data", homeData.FetchHomeData)
