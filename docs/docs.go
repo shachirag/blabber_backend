@@ -45,7 +45,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Task topics retrieved successfully",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_vocabularies.VocabulriesResModel"
+                            "$ref": "#/definitions/handler_teacher_task_vocabularies.VocabulriesResModel"
                         }
                     }
                 }
@@ -175,7 +175,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_student_home_completeTask.CompleteTaskResDto"
+                            "$ref": "#/definitions/blabber_controller_handler_student_home_completeTask.CompleteTaskResDto"
                         }
                     }
                 }
@@ -247,7 +247,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_student_home_getCalenderData.GetCalenderResDto"
+                            "$ref": "#/definitions/blabber_controller_handler_student_home_getCalenderData.GetCalenderResDto"
                         }
                     }
                 }
@@ -270,7 +270,7 @@ const docTemplate = `{
                     "200": {
                         "description": "Task topics retrieved successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_taskTopicsListing.TaskTopicsResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskTopicsListing.TaskTopicsResModel"
                         }
                     }
                 }
@@ -328,7 +328,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel"
+                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassResModel"
                         }
                     }
                 }
@@ -362,7 +362,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_add.AddTaskReqModel"
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskReqModel"
                         }
                     }
                 ],
@@ -370,7 +370,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_add.AddTaskResModel"
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskResModel"
                         }
                     }
                 }
@@ -496,7 +496,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel"
                         }
                     }
                 }
@@ -604,7 +604,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes"
+                            "$ref": "#/definitions/handler_teacher_task_listing.GetTasksPaginationRes"
                         }
                     }
                 }
@@ -663,7 +663,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes"
+                            "$ref": "#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes"
                         }
                     }
                 }
@@ -732,7 +732,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel"
+                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassResModel"
                         }
                     }
                 }
@@ -806,7 +806,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
                         }
                     }
                 ],
@@ -814,7 +814,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
                         }
                     }
                 }
@@ -1217,6 +1217,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "image": {
                     "type": "string"
                 },
                 "lastName": {
@@ -1947,6 +1950,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "image": {
                     "type": "string"
                 },
                 "lastName": {

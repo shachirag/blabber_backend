@@ -39,7 +39,7 @@
                     "200": {
                         "description": "Task topics retrieved successfully",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_vocabularies.VocabulriesResModel"
+                            "$ref": "#/definitions/handler_teacher_task_vocabularies.VocabulriesResModel"
                         }
                     }
                 }
@@ -169,7 +169,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_student_home_completeTask.CompleteTaskResDto"
+                            "$ref": "#/definitions/blabber_controller_handler_student_home_completeTask.CompleteTaskResDto"
                         }
                     }
                 }
@@ -241,7 +241,7 @@
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_student_home_getCalenderData.GetCalenderResDto"
+                            "$ref": "#/definitions/blabber_controller_handler_student_home_getCalenderData.GetCalenderResDto"
                         }
                     }
                 }
@@ -264,7 +264,7 @@
                     "200": {
                         "description": "Task topics retrieved successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_task_taskTopicsListing.TaskTopicsResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskTopicsListing.TaskTopicsResModel"
                         }
                     }
                 }
@@ -322,7 +322,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_add.AddClassResModel"
+                            "$ref": "#/definitions/handler_teacher_classes_add.AddClassResModel"
                         }
                     }
                 }
@@ -356,7 +356,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_add.AddTaskReqModel"
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskReqModel"
                         }
                     }
                 ],
@@ -364,7 +364,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_add.AddTaskResModel"
+                            "$ref": "#/definitions/handler_teacher_task_add.AddTaskResModel"
                         }
                     }
                 }
@@ -490,7 +490,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_editProfile.EditProfileResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_editProfile.EditProfileResModel"
                         }
                     }
                 }
@@ -598,7 +598,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_listing.GetTasksPaginationRes"
+                            "$ref": "#/definitions/handler_teacher_task_listing.GetTasksPaginationRes"
                         }
                     }
                 }
@@ -657,7 +657,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_task_taskDetail.GetTasksDetailRes"
+                            "$ref": "#/definitions/handler_teacher_task_taskDetail.GetTasksDetailRes"
                         }
                     }
                 }
@@ -726,7 +726,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/blabber_controller_handler_teacher_classes_update.EditClassResModel"
+                            "$ref": "#/definitions/handler_teacher_classes_update.EditClassResModel"
                         }
                     }
                 }
@@ -800,7 +800,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherLoginVerifyReqModel"
                         }
                     }
                 ],
@@ -808,7 +808,7 @@
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
+                            "$ref": "#/definitions/blabber_controller_handler_teacher_teacherAuth_verifyOtp.TeacherVerifyResModel"
                         }
                     }
                 }
@@ -1211,6 +1211,9 @@
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "image": {
                     "type": "string"
                 },
                 "lastName": {
@@ -1941,6 +1944,9 @@
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "image": {
                     "type": "string"
                 },
                 "lastName": {

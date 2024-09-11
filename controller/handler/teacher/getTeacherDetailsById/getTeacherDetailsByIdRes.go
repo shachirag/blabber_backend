@@ -5,7 +5,7 @@ import "go.mongodb.org/mongo-driver/bson/primitive"
 type TeacherResModel struct {
 	AcademyName   string         `json:"academyName"`
 	TotalClasses  int            `json:"totalClasses"`
-	TotalStudents int            `json:"totalStudents"`
+	TotalStudents int64          `json:"totalStudents"`
 	ClassDetails  []ClassDetails `json:"classDetails"`
 }
 type ClassDetails struct {
@@ -20,6 +20,7 @@ type StudentDetails struct {
 	Id        primitive.ObjectID `json:"id"`
 	FisrtName string             `json:"fisrtName"`
 	LastName  string             `json:"lastName"`
+	Image     string             `json:"image"`
 }
 type GetTeacherDetailsByIdRes struct {
 	Status         bool             `json:"status"`

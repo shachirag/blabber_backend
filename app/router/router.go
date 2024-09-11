@@ -50,7 +50,7 @@ func AuthRouter(app *fiber.App) {
 	teacher.Use(jwt, middleware.CustomerData)
 	teacher.Get("get-teacher-data", getTeacherDetailsByIdHandler.GetTeacherDetailById)
 	teacher.Post("add-class", addClass.AddClass)
-	teacher.Put("update-class", editClass.UpdateClass)
+	teacher.Put("update-class/:id", editClass.UpdateClass)
 	teacher.Delete("delete-class", deleteClass.DeleteClass)
 	teacher.Get("get-students", studentsListing.FetchStudentsListing)
 

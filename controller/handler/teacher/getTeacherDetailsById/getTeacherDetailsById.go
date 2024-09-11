@@ -2,11 +2,14 @@ package getTeacherDetailsByIdHandler
 
 import (
 	middleware "blabber/app/router/middleware"
+	"blabber/dataAccess/dataSource"
 	class "blabber/dataAccess/repo/classes"
 	task "blabber/dataAccess/repo/task"
 	"blabber/dataAccess/repo/teacher"
+	"context"
 
 	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -38,6 +41,19 @@ func GetTeacherDetailById(c *fiber.Ctx) error {
 		})
 	}
 
+	filter := bson.M{
+		"teacherId": teacherData.CustomerId,
+	}
+
+	totalStudentsCount, err := dataSource.GetCollection("student").CountDocuments(context.Background(), filter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(GetTeacherDetailsByIdRes{
+			Status:         false,
+			DevMessage:     "Failed to count students: " + err.Error(),
+			DisplayMessage: "Failed to count students!",
+		})
+	}
+
 	var classIDs []primitive.ObjectID
 	for _, class := range classDetails {
 		classIDs = append(classIDs, class.ID)
@@ -52,7 +68,6 @@ func GetTeacherDetailById(c *fiber.Ctx) error {
 		})
 	}
 
-	totalStudents := 0
 	response := TeacherResModel{
 		AcademyName:  teacherDetails.Academy,
 		TotalClasses: len(classDetails),
@@ -71,18 +86,18 @@ func GetTeacherDetailById(c *fiber.Ctx) error {
 		}
 
 		response.ClassDetails[i].StudentDetails = make([]StudentDetails, len(class.Students))
-		totalStudents += len(class.Students)
 
 		for j, student := range class.Students {
 			response.ClassDetails[i].StudentDetails[j] = StudentDetails{
 				Id:        student.Id,
 				FisrtName: student.FirstName,
 				LastName:  student.LastName,
+				Image:     student.Image,
 			}
 		}
 	}
 
-	response.TotalStudents = totalStudents
+	response.TotalStudents = totalStudentsCount
 
 	return c.Status(fiber.StatusOK).JSON(GetTeacherDetailsByIdRes{
 		Status:         true,
