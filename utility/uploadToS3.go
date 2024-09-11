@@ -1,9 +1,10 @@
 package utility
 
 import (
-	"context"
-	"os"
 	"blabber/dataAccess/dataSource"
+	"context"
+	"fmt"
+	"os"
 
 	"mime/multipart"
 
@@ -12,6 +13,8 @@ import (
 )
 
 func UploadToS3(fName string, file multipart.File) (string, error) {
+	fmt.Println(fName)
+	fmt.Println(file)
 	s3BucketName := os.Getenv("S3_BUCKET_NAME")
 	uploader := dataSource.GetS3Uploader()
 
@@ -22,6 +25,7 @@ func UploadToS3(fName string, file multipart.File) (string, error) {
 		ACL:    "public-read",
 	})
 	if err != nil {
+		fmt.Println(err)
 		return "", err
 	}
 

@@ -29,7 +29,7 @@ import (
 // @Param newProfileImage formData file false "newProfileImage"
 // @Produce json
 // @Success 200 {object} EditProfileResModel
-// @Router /api/teacher/edit-profile [put]
+// @Router /api/profile/edit-profile [put]
 func EditProfile(c *fiber.Ctx) error {
 
 	var (
@@ -44,7 +44,6 @@ func EditProfile(c *fiber.Ctx) error {
 			DisplayMessage: "Invalid Request",
 		})
 	}
-
 	studentData := middleware.GetCustomerMiddlewareData(c)
 
 	formFile, err := c.FormFile("newProfileImage")
@@ -53,7 +52,7 @@ func EditProfile(c *fiber.Ctx) error {
 		imageURL = data.OldImageUrl
 	} else {
 		file, err := formFile.Open()
-		if err != nil {
+		if err != nil || file == nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(EditProfileResModel{
 				Status:         false,
 				DevMessage:     "Failed to open image file: " + err.Error(),
@@ -61,10 +60,9 @@ func EditProfile(c *fiber.Ctx) error {
 			})
 		}
 		defer file.Close()
-
+	
 		id := primitive.NewObjectID()
 		fileName := fmt.Sprintf("profile/%v-pic-%s", id.Hex(), formFile.Filename)
-
 		imageURL, err = utility.UploadToS3(fileName, file)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(EditProfileResModel{
@@ -73,25 +71,15 @@ func EditProfile(c *fiber.Ctx) error {
 				DisplayMessage: "Invalid request!",
 			})
 		}
-	}
+	}	
 
 	filter := bson.M{"_id": studentData.CustomerId}
 
-	var update bson.M
-	if data.Role == "teacher" {
-		update = bson.M{
-			"$set": bson.M{
-				"profileImage": imageURL,
-				"updatedAt":    time.Now().UTC(),
-			},
-		}
-	} else if data.Role == "student" {
-		update = bson.M{
-			"$set": bson.M{
-				"profileImage": imageURL,
-				"updatedAt":    time.Now().UTC(),
-			},
-		}
+	update := bson.M{
+		"$set": bson.M{
+			"profileImage": imageURL,
+			"updatedAt":    time.Now().UTC(),
+		},
 	}
 
 	session, err := dataSource.GetMongoClient().StartSession()
@@ -105,21 +93,18 @@ func EditProfile(c *fiber.Ctx) error {
 	defer session.EndSession(context.Background())
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-
 		if data.Role == "teacher" {
-			err = teacher.UpdateTeacherInDB(sessCtx, filter, update)
-			if err != nil {
+			if err = teacher.UpdateTeacherInDB(sessCtx, filter, update); err != nil {
 				return nil, err
 			}
 		} else if data.Role == "student" {
-			err = student.UpdateStudentInDB(sessCtx, filter, update)
-			if err != nil {
+			if err = student.UpdateStudentInDB(sessCtx, filter, update); err != nil {
 				return nil, err
 			}
 		} else {
-			return nil, err
+			return nil, fmt.Errorf("invalid role")
 		}
-
+	
 		updateStudentFilter := bson.M{
 			"students": bson.M{
 				"$elemMatch": bson.M{
@@ -127,25 +112,23 @@ func EditProfile(c *fiber.Ctx) error {
 				},
 			},
 		}
-
+	
 		updateStudentUpdate := bson.M{
 			"$set": bson.M{
 				"students.$.image": imageURL,
 			},
 		}
-
-		err = task.UpdateTasksInDB(sessCtx, updateStudentFilter, updateStudentUpdate)
-		if err != nil && err != mongo.ErrNoDocuments {
+	
+		if err = task.UpdateTasksInDB(sessCtx, updateStudentFilter, updateStudentUpdate); err != nil && err != mongo.ErrNoDocuments {
 			return nil, err
 		}
-
-		err = classes.UpdateClassesInDB(sessCtx, updateStudentFilter, updateStudentUpdate)
-		if err != nil && err != mongo.ErrNoDocuments {
+	
+		if err = classes.UpdateClassesInDB(sessCtx, updateStudentFilter, updateStudentUpdate); err != nil && err != mongo.ErrNoDocuments {
 			return nil, err
 		}
-
+	
 		return nil, nil
-	}
+	}	
 
 	_, err = session.WithTransaction(context.Background(), callback)
 	if err != nil {
