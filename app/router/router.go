@@ -58,7 +58,7 @@ func AuthRouter(app *fiber.App) {
 
 	// task
 	teacher.Post("add-task", addTask.AddTask)
-	teacher.Put("update-task", editTask.UpdateTask)
+	teacher.Put("update-task/:id", editTask.UpdateTask)
 	teacher.Delete("delete-task", deleteTask.DeleteTask)
 	teacher.Get("get-tasks", taskListing.FetchTasksListing)
 	teacher.Get("task-detail", taskDetail.FetchTaskDetail)
