@@ -2,6 +2,7 @@ package router
 
 import (
 	middleware "blabber/app/router/middleware"
+	controller "blabber/controller"
 	completeTask "blabber/controller/handler/student/home/completeTask"
 	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
 	homeData "blabber/controller/handler/student/home/homeData"
@@ -29,6 +30,7 @@ import (
 
 func AuthRouter(app *fiber.App) {
 
+	app.Post("health", controller.HealthCheck)
 	// common apis
 	api := app.Group("/api")
 	api.Post("login", teacherAuth.Login)
