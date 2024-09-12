@@ -9,6 +9,7 @@ import (
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -44,11 +45,15 @@ func EditProfile(c *fiber.Ctx) error {
 			DisplayMessage: "Invalid Request",
 		})
 	}
+
+	abc, _ := json.Marshal(data)
+	fmt.Println(string(abc))
+
 	studentData := middleware.GetCustomerMiddlewareData(c)
 
 	formFile, err := c.FormFile("newProfileImage")
 	var imageURL string
-	if err != nil {
+	if err != nil || formFile == nil {
 		imageURL = data.OldImageUrl
 	} else {
 		file, err := formFile.Open()
@@ -60,9 +65,10 @@ func EditProfile(c *fiber.Ctx) error {
 			})
 		}
 		defer file.Close()
-	
+
 		id := primitive.NewObjectID()
 		fileName := fmt.Sprintf("profile/%v-pic-%s", id.Hex(), formFile.Filename)
+
 		imageURL, err = utility.UploadToS3(fileName, file)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(EditProfileResModel{
@@ -71,7 +77,7 @@ func EditProfile(c *fiber.Ctx) error {
 				DisplayMessage: "Invalid request!",
 			})
 		}
-	}	
+	}
 
 	filter := bson.M{"_id": studentData.CustomerId}
 
@@ -104,7 +110,7 @@ func EditProfile(c *fiber.Ctx) error {
 		} else {
 			return nil, fmt.Errorf("invalid role")
 		}
-	
+
 		updateStudentFilter := bson.M{
 			"students": bson.M{
 				"$elemMatch": bson.M{
@@ -112,23 +118,23 @@ func EditProfile(c *fiber.Ctx) error {
 				},
 			},
 		}
-	
+
 		updateStudentUpdate := bson.M{
 			"$set": bson.M{
 				"students.$.image": imageURL,
 			},
 		}
-	
+
 		if err = task.UpdateTasksInDB(sessCtx, updateStudentFilter, updateStudentUpdate); err != nil && err != mongo.ErrNoDocuments {
 			return nil, err
 		}
-	
+
 		if err = classes.UpdateClassesInDB(sessCtx, updateStudentFilter, updateStudentUpdate); err != nil && err != mongo.ErrNoDocuments {
 			return nil, err
 		}
-	
+
 		return nil, nil
-	}	
+	}
 
 	_, err = session.WithTransaction(context.Background(), callback)
 	if err != nil {

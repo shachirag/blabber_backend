@@ -44,6 +44,15 @@ func VerifyOtp(c *fiber.Ctx) error {
 		})
 	}
 
+	// _, err = utility.VerifyOtpTwilio(request.Otp, request.PhoneNumber)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+	// 		Status:         false,
+	// 		DevMessage:     "OTP verification failed: " + err.Error(),
+	// 		DisplayMessage: "OTP verification failed. Please try again.",
+	// 	})
+	// }
+
 	otpEntity, err := otp.GetOtpByPhoneNumber(request.DialCode, request.PhoneNumber)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{

@@ -2,8 +2,8 @@ package teacherAuth
 
 import (
 	"blabber/dataAccess/repo/otp"
+	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/teacher"
-	"blabber/dataAccess/repo/student" 
 	"blabber/utility"
 
 	"github.com/gofiber/fiber/v2"
@@ -73,6 +73,14 @@ func Login(c *fiber.Ctx) error {
 	}
 
 	if userFound {
+		// err = utility.SendSmsTWilio(request.PhoneNumber + "" + request.PhoneNumber)
+		// if err != nil {
+		// 	return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
+		// 		Status:         false,
+		// 		DevMessage:     "Error sending OTP: " + err.Error(),
+		// 		DisplayMessage: "There's an issue during login!",
+		// 	})
+		// }
 		fourDigitOtp := "11111"
 		res := request.ConvertTeacherLoginReqModelToEntity(fourDigitOtp)
 

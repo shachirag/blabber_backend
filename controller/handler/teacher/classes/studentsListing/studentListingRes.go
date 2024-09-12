@@ -3,9 +3,10 @@ package studentsListing
 import "go.mongodb.org/mongo-driver/bson/primitive"
 
 type GetStudentsPaginationRes struct {
-	Status  bool                       `json:"status"`
-	Message string                     `json:"message"`
-	Data    StudentsPaginationResponse `json:"data"`
+	Status         bool                       `json:"status"`
+	DevMessage     string                     `json:"devMessage"`
+	DisplayMessage string                     `json:"displayMessage"`
+	Data           StudentsPaginationResponse `json:"data"`
 }
 
 type StudentsPaginationResponse struct {

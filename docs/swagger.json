@@ -1272,7 +1272,10 @@
                 "data": {
                     "$ref": "#/definitions/studentsListing.StudentsPaginationResponse"
                 },
-                "message": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
                     "type": "string"
                 },
                 "status": {
@@ -1437,7 +1440,10 @@
                 "data": {
                     "$ref": "#/definitions/taskListing.TasksPaginationResponse"
                 },
-                "message": {
+                "devMessages": {
+                    "type": "string"
+                },
+                "displayMessage": {
                     "type": "string"
                 },
                 "status": {

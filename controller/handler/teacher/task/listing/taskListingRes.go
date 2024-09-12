@@ -7,9 +7,10 @@ import (
 )
 
 type GetTasksPaginationRes struct {
-	Status  bool                    `json:"status"`
-	Message string                  `json:"message"`
-	Data    TasksPaginationResponse `json:"data"`
+	Status         bool                    `json:"status"`
+	DevMessage     string                  `json:"devMessages"`
+	DisplayMessage string                  `json:"displayMessage"`
+	Data           TasksPaginationResponse `json:"data"`
 }
 
 type TasksPaginationResponse struct {

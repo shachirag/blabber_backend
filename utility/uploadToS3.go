@@ -13,8 +13,9 @@ import (
 )
 
 func UploadToS3(fName string, file multipart.File) (string, error) {
-	fmt.Println(fName)
-	fmt.Println(file)
+	fmt.Println("File name:", fName)
+	fmt.Println("File:", file)
+
 	s3BucketName := os.Getenv("S3_BUCKET_NAME")
 	uploader := dataSource.GetS3Uploader()
 
@@ -24,8 +25,9 @@ func UploadToS3(fName string, file multipart.File) (string, error) {
 		Body:   file,
 		ACL:    "public-read",
 	})
+
 	if err != nil {
-		fmt.Println(err)
+		fmt.Println("S3 Upload Error:", err)
 		return "", err
 	}
 

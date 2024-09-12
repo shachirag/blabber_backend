@@ -35,13 +35,15 @@ func FetchStudentsListing(c *fiber.Ctx) error {
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(GetStudentsPaginationRes{
-				Status:  false,
-				Message: "students not found",
+				Status:         false,
+				DevMessage:     "students not found",
+				DisplayMessage: "students not found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(GetStudentsPaginationRes{
-			Status:  false,
-			Message: "Failed to fetch students from MongoDB: " + err.Error(),
+			Status:         false,
+			DevMessage:     "Failed to fetch students from MongoDB: " + err.Error(),
+			DisplayMessage: "Failed to fetch students",
 		})
 	}
 
@@ -67,9 +69,10 @@ func FetchStudentsListing(c *fiber.Ctx) error {
 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
 
 	finalResponse := GetStudentsPaginationRes{
-		Status:  true,
-		Message: "Sucessfully fetched data",
-		Data:    response,
+		Status:         true,
+		DevMessage:     "Sucessfully fetched data",
+		DisplayMessage: "Sucessfully fetched data",
+		Data:           response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
 }

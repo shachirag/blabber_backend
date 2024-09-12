@@ -74,7 +74,7 @@ func AddClass(c *fiber.Ctx) error {
 		})
 	}
 
-	classIconFiles := form.File["classIcon"]
+	classIconFiles, hasPhotos := form.File["classIcon"]
 	if len(classIconFiles) == 0 {
 		return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
 			Status:         false,
@@ -83,29 +83,31 @@ func AddClass(c *fiber.Ctx) error {
 		})
 	}
 
-	for _, formFile := range classIconFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
-				Status:         false,
-				DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
-				DisplayMessage: "Failed to upload classIcon",
-			})
+	if hasPhotos {
+		for _, formFile := range classIconFiles {
+			file, err := formFile.Open()
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(AddClassResModel{
+					Status:         false,
+					DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
+					DisplayMessage: "Failed to upload classIcon",
+				})
+			}
+
+			id := primitive.NewObjectID()
+			fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
+
+			classIconImage, err := utility.UploadToS3(fileName, file)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
+					Status:         false,
+					DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
+					DisplayMessage: "Failed to upload classIcon",
+				})
+			}
+
+			classIcon = classIconImage
 		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
-
-		classIconImage, err := utility.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(AddClassResModel{
-				Status:         false,
-				DevMessage:     "Failed to upload classIcon to S3: " + err.Error(),
-				DisplayMessage: "Failed to upload classIcon",
-			})
-		}
-
-		classIcon = classIconImage
 	}
 
 	studentsData, err := student.GetStudentsByIds(studentIDs)

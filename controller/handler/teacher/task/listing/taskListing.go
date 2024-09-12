@@ -33,16 +33,18 @@ func FetchTasksListing(c *fiber.Ctx) error {
 
 	if classId == "" {
 		return c.Status(fiber.StatusNotFound).JSON(GetTasksPaginationRes{
-			Status:  false,
-			Message: "class Id is mandatory",
+			Status:         false,
+			DevMessage:     "class Id is mandatory",
+			DisplayMessage: "class Id is mandatory",
 		})
 	}
 
 	classObjID, err := primitive.ObjectIDFromHex(classId)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(GetTasksPaginationRes{
-			Status:  false,
-			Message: "class Id is mandatory",
+			Status:         false,
+			DevMessage:     "class Id is mandatory",
+			DisplayMessage: "class Id is mandatory",
 		})
 	}
 
@@ -50,13 +52,15 @@ func FetchTasksListing(c *fiber.Ctx) error {
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return c.Status(fiber.StatusNotFound).JSON(GetTasksPaginationRes{
-				Status:  false,
-				Message: "tasks not found",
+				Status:         false,
+				DevMessage:     "tasks not found",
+				DisplayMessage: "tasks not found",
 			})
 		}
 		return c.Status(fiber.StatusInternalServerError).JSON(GetTasksPaginationRes{
-			Status:  false,
-			Message: "Failed to fetch tasks from MongoDB: " + err.Error(),
+			Status:         false,
+			DevMessage:     "Failed to fetch tasks from MongoDB: " + err.Error(),
+			DisplayMessage: "Failed to fetch tasks",
 		})
 	}
 
@@ -95,9 +99,10 @@ func FetchTasksListing(c *fiber.Ctx) error {
 	response.TotalPages = int(math.Ceil(float64(response.Total) / float64(response.PerPage)))
 
 	finalResponse := GetTasksPaginationRes{
-		Status:  true,
-		Message: "Sucessfully fetched data",
-		Data:    response,
+		Status:         true,
+		DevMessage:     "Sucessfully fetched data",
+		DisplayMessage: "Sucessfully fetched data",
+		Data:           response,
 	}
 	return c.Status(fiber.StatusOK).JSON(finalResponse)
 }

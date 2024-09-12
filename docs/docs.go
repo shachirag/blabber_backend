@@ -1278,7 +1278,10 @@ const docTemplate = `{
                 "data": {
                     "$ref": "#/definitions/studentsListing.StudentsPaginationResponse"
                 },
-                "message": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
                     "type": "string"
                 },
                 "status": {
@@ -1443,7 +1446,10 @@ const docTemplate = `{
                 "data": {
                     "$ref": "#/definitions/taskListing.TasksPaginationResponse"
                 },
-                "message": {
+                "devMessages": {
+                    "type": "string"
+                },
+                "displayMessage": {
                     "type": "string"
                 },
                 "status": {
