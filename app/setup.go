@@ -29,10 +29,10 @@ func SetupAndRunApp() error {
 	// Close DB
 	defer dataSource.CloseMongoDB()
 
-	// err = dataSource.StartFirebase()
-	// if err != nil {
-	// 	return err
-	// }
+	err = dataSource.SetupAWSClient()
+	if err != nil {
+		return err
+	}
 
 	// Create App
 	app := fiber.New(fiber.Config{
