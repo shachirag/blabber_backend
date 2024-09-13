@@ -20,6 +20,29 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/get-classIcons": {
+            "get": {
+                "description": "Retrieve all class icons",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "taskTopics"
+                ],
+                "summary": "teacher",
+                "responses": {
+                    "200": {
+                        "description": "Task topics retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/getClassIcons.ClassIconsResModel"
+                        }
+                    }
+                }
+            }
+        },
         "/api/get-vocabularies": {
             "get": {
                 "description": "Retrieve all task topics data",
@@ -345,6 +368,11 @@ const docTemplate = `{
                         "name": "Authorization",
                         "in": "header",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "name": "classIconUrl",
+                        "in": "formData"
                     },
                     {
                         "type": "string",
@@ -696,6 +724,11 @@ const docTemplate = `{
                         "name": "id",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "name": "classIconUrl",
+                        "in": "formData"
                     },
                     {
                         "type": "string",
@@ -1108,6 +1141,26 @@ const docTemplate = `{
                     }
                 },
                 "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "getClassIcons.ClassIconsResModel": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "devmessage": {
                     "type": "string"
                 },
                 "displayMessage": {

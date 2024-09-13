@@ -19,6 +19,7 @@ import (
 	taskTopicListing "blabber/controller/handler/teacher/task/taskTopicsListing"
 	editTask "blabber/controller/handler/teacher/task/update"
 	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
+	getClassIcons "blabber/controller/handler/teacher/classes/getClassIcons"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
 	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
 	teacherAuth "blabber/controller/handler/teacher/teacherAuth/login"
@@ -37,6 +38,7 @@ func AuthRouter(app *fiber.App) {
 	api.Post("verifyOtp", verifyOtp.VerifyOtp)
 	api.Get("task-topics", taskTopicListing.GetTaskTopicsHandler)
 	api.Get("get-vocabularies", vocabularies.GetTaskTopicsHandler)
+	api.Get("get-classIcons", getClassIcons.GetClassIconsHandler)
 
 	secret := os.Getenv("JWT_SECRET_KEY")
 	jwt := middleware.NewAuthMiddleware(secret)

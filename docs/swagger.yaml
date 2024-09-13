@@ -192,6 +192,19 @@ definitions:
       status:
         type: boolean
     type: object
+  getClassIcons.ClassIconsResModel:
+    properties:
+      data:
+        items:
+          type: string
+        type: array
+      devmessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
   getTeacherDetailsByIdHandler.ClassDetails:
     properties:
       activeTask:
@@ -554,6 +567,21 @@ info:
   title: blabber
   version: 0.0.1
 paths:
+  /api/get-classIcons:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve all class icons
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Task topics retrieved successfully
+          schema:
+            $ref: '#/definitions/getClassIcons.ClassIconsResModel'
+      summary: teacher
+      tags:
+      - taskTopics
   /api/get-vocabularies:
     get:
       consumes:
@@ -763,6 +791,9 @@ paths:
         in: header
         name: Authorization
         required: true
+        type: string
+      - in: formData
+        name: classIconUrl
         type: string
       - in: formData
         name: className
@@ -997,6 +1028,9 @@ paths:
         in: path
         name: id
         required: true
+        type: string
+      - in: formData
+        name: classIconUrl
         type: string
       - in: formData
         name: className

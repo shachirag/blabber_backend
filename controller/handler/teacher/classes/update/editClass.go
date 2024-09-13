@@ -5,9 +5,7 @@ import (
 	classes "blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/task"
-	"blabber/utility"
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -91,33 +89,33 @@ func UpdateClass(c *fiber.Ctx) error {
 		})
 	}
 
-	formFile, err := c.FormFile("newClassIcon")
-	var imageURL string
-	if err != nil {
-		imageURL = data.OldClassIcon
-	} else {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
-				Status:         false,
-				DevMessage:     "Failed to open image file: " + err.Error(),
-				DisplayMessage: "Invalid request!",
-			})
-		}
-		defer file.Close()
+	// formFile, err := c.FormFile("newClassIcon")
+	// var imageURL string
+	// if err != nil {
+	// 	imageURL = data.OldClassIcon
+	// } else {
+	// 	file, err := formFile.Open()
+	// 	if err != nil {
+	// 		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
+	// 			Status:         false,
+	// 			DevMessage:     "Failed to open image file: " + err.Error(),
+	// 			DisplayMessage: "Invalid request!",
+	// 		})
+	// 	}
+	// 	defer file.Close()
 
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
+	// 	id := primitive.NewObjectID()
+	// 	fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
 
-		imageURL, err = utility.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
-				Status:         false,
-				DevMessage:     "Failed to upload image to S3: " + err.Error(),
-				DisplayMessage: "Invalid request!",
-			})
-		}
-	}
+	// 	imageURL, err = utility.UploadToS3(fileName, file)
+	// 	if err != nil {
+	// 		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
+	// 			Status:         false,
+	// 			DevMessage:     "Failed to upload image to S3: " + err.Error(),
+	// 			DisplayMessage: "Invalid request!",
+	// 		})
+	// 	}
+	// }
 
 	studentsData, err := student.GetStudentsByIds(studentIDs)
 	if err != nil || len(studentsData) == 0 {
@@ -145,7 +143,7 @@ func UpdateClass(c *fiber.Ctx) error {
 		"$set": bson.M{
 			"className": data.ClassName,
 			"grade":     data.Grade,
-			"classIcon": imageURL,
+			"classIcon": data.ClassIconUrl,
 			"students":  students,
 			"updatedAt": time.Now().UTC(),
 		},
