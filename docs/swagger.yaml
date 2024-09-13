@@ -37,6 +37,47 @@ definitions:
       status:
         type: boolean
     type: object
+  classDetail.ClassDetailResponse:
+    properties:
+      _id:
+        type: string
+      classIcon:
+        type: string
+      className:
+        type: string
+      createdAt:
+        type: string
+      grade:
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/classDetail.Students'
+        type: array
+      updatedAt:
+        type: string
+    type: object
+  classDetail.GetClassDetailRes:
+    properties:
+      data:
+        $ref: '#/definitions/classDetail.ClassDetailResponse'
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  classDetail.Students:
+    properties:
+      firstName:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
   commonModels.AssignedTeacher:
     properties:
       firstName:
@@ -498,20 +539,33 @@ definitions:
           type: string
         type: array
     type: object
-  upcommingTasks.GetTasksResDto:
+  upcommingTasks.GetTasksRes:
     properties:
       currentStreak:
         type: integer
       data:
-        items:
-          $ref: '#/definitions/upcommingTasks.GetTaskRes'
-        type: array
+        $ref: '#/definitions/upcommingTasks.TasksPaginationResponse'
       devMessage:
         type: string
       displayMessage:
         type: string
       status:
         type: boolean
+    type: object
+  upcommingTasks.TasksPaginationResponse:
+    properties:
+      currentPage:
+        type: integer
+      perPage:
+        type: integer
+      tasks:
+        items:
+          $ref: '#/definitions/upcommingTasks.GetTaskRes'
+        type: array
+      total:
+        type: integer
+      totalPages:
+        type: integer
     type: object
   verifyOtp.Response:
     properties:
@@ -749,7 +803,7 @@ paths:
         "200":
           description: OTP sent successfully
           schema:
-            $ref: '#/definitions/upcommingTasks.GetTasksResDto'
+            $ref: '#/definitions/upcommingTasks.GetTasksRes'
       summary: home page
       tags:
       - students
@@ -848,6 +902,32 @@ paths:
           schema:
             $ref: '#/definitions/addTask.AddTaskResModel'
       summary: Add task
+      tags:
+      - teacher
+  /api/teacher/class-detail:
+    get:
+      consumes:
+      - application/json
+      description: Fetch class detail
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: classId
+        in: query
+        name: classId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/classDetail.GetClassDetailRes'
+      summary: Fetch class detail
       tags:
       - teacher
   /api/teacher/delete-class/{id}:

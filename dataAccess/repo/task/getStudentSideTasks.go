@@ -5,6 +5,7 @@ import (
 	"blabber/dataAccess/entity/classEntity"
 	taskentity "blabber/dataAccess/entity/taskEntity"
 	"context"
+	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -18,19 +19,8 @@ func FetchStudentsSideTasksFromDB(page, limit int, studentId primitive.ObjectID)
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"updatedAt": -1})
 
-	// classIds, err := GetClassIdsByStudentId(studentId)
-	// if err != nil {
-	// 	return nil, 0, err
-	// }
-
-	// if len(classIds) == 0 {
-	// 	return []taskentity.Task{}, 0, nil
-	// }
-
-	// currentTime := time.Now().UTC()
+	currentTime := time.Now().UTC()
 	filter := bson.M{
-		// "classId":    bson.M{"$in": classIds},
-		// "taskStatus":    "active",
 		"students": bson.M{
 			"$elemMatch": bson.M{
 				"id":     studentId,
@@ -38,7 +28,7 @@ func FetchStudentsSideTasksFromDB(page, limit int, studentId primitive.ObjectID)
 			},
 		},
 		"isDeleted": false,
-		// "dueDate":   bson.M{"$gt": currentTime},
+		"dueDate":   bson.M{"$gt": currentTime},
 	}
 
 	cursor, err := dataSource.GetCollection("task").Find(ctx, filter, findOptions)

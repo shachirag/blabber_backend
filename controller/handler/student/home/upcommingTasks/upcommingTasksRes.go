@@ -7,12 +7,20 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-type GetTasksResDto struct {
+type GetTasksRes struct {
 	Status         bool         `json:"status"`
 	DevMessage     string       `json:"devMessage"`
 	DisplayMessage string       `json:"displayMessage"`
 	CurrentStreak  int64        `json:"currentStreak"`
-	Data           []GetTaskRes `json:"data"`
+	Data           TasksPaginationResponse `json:"data"`
+}
+
+type TasksPaginationResponse struct {
+	Total       int          `json:"total"`
+	PerPage     int          `json:"perPage"`
+	CurrentPage int          `json:"currentPage"`
+	TotalPages  int          `json:"totalPages"`
+	Tasks       []GetTaskRes `json:"tasks"`
 }
 
 type GetTaskRes struct {

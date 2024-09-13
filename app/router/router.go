@@ -8,7 +8,9 @@ import (
 	homeData "blabber/controller/handler/student/home/homeData"
 	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
 	addClass "blabber/controller/handler/teacher/classes/add"
+	classDetail "blabber/controller/handler/teacher/classes/classDetail"
 	deleteClass "blabber/controller/handler/teacher/classes/delete"
+	getClassIcons "blabber/controller/handler/teacher/classes/getClassIcons"
 	studentsListing "blabber/controller/handler/teacher/classes/studentsListing"
 	editClass "blabber/controller/handler/teacher/classes/update"
 	getTeacherDetailsByIdHandler "blabber/controller/handler/teacher/getTeacherDetailsById"
@@ -19,7 +21,6 @@ import (
 	taskTopicListing "blabber/controller/handler/teacher/task/taskTopicsListing"
 	editTask "blabber/controller/handler/teacher/task/update"
 	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
-	getClassIcons "blabber/controller/handler/teacher/classes/getClassIcons"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
 	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
 	teacherAuth "blabber/controller/handler/teacher/teacherAuth/login"
@@ -56,6 +57,7 @@ func AuthRouter(app *fiber.App) {
 	teacher.Post("add-class", addClass.AddClass)
 	teacher.Put("update-class/:id", editClass.UpdateClass)
 	teacher.Delete("delete-class", deleteClass.DeleteClass)
+	teacher.Get("class-detail", classDetail.FetchClassDetail)
 	teacher.Get("get-students", studentsListing.FetchStudentsListing)
 
 	// task

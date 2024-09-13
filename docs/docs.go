@@ -298,7 +298,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OTP sent successfully",
                         "schema": {
-                            "$ref": "#/definitions/upcommingTasks.GetTasksResDto"
+                            "$ref": "#/definitions/upcommingTasks.GetTasksRes"
                         }
                     }
                 }
@@ -447,6 +447,45 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/addTask.AddTaskResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/teacher/class-detail": {
+            "get": {
+                "description": "Fetch class detail",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "Fetch class detail",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "classId",
+                        "name": "classId",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/classDetail.GetClassDetailRes"
                         }
                     }
                 }
@@ -909,6 +948,69 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "classDetail.ClassDetailResponse": {
+            "type": "object",
+            "properties": {
+                "_id": {
+                    "type": "string"
+                },
+                "classIcon": {
+                    "type": "string"
+                },
+                "className": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "grade": {
+                    "type": "string"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/classDetail.Students"
+                    }
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "classDetail.GetClassDetailRes": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/classDetail.ClassDetailResponse"
+                },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "classDetail.Students": {
+            "type": "object",
+            "properties": {
+                "firstName": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "lastName": {
+                    "type": "string"
                 }
             }
         },
@@ -1621,17 +1723,14 @@ const docTemplate = `{
                 }
             }
         },
-        "upcommingTasks.GetTasksResDto": {
+        "upcommingTasks.GetTasksRes": {
             "type": "object",
             "properties": {
                 "currentStreak": {
                     "type": "integer"
                 },
                 "data": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/upcommingTasks.GetTaskRes"
-                    }
+                    "$ref": "#/definitions/upcommingTasks.TasksPaginationResponse"
                 },
                 "devMessage": {
                     "type": "string"
@@ -1641,6 +1740,29 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "upcommingTasks.TasksPaginationResponse": {
+            "type": "object",
+            "properties": {
+                "currentPage": {
+                    "type": "integer"
+                },
+                "perPage": {
+                    "type": "integer"
+                },
+                "tasks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/upcommingTasks.GetTaskRes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "type": "integer"
                 }
             }
         },
