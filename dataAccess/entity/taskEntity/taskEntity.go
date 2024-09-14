@@ -29,7 +29,7 @@ type Students struct {
 	LastName    string             `bson:"lastName"`
 	Image       string             `bson:"image"`
 	Status      string             `bson:"status"`
-	CompletedAt *string            `bson:"completedAt,omitempty"`
+	CompletedAt *time.Time         `bson:"completedAt,omitempty"`
 	TaskDetail  *TaskDetail        `bson:"taskDetail,omitempty"`
 }
 
