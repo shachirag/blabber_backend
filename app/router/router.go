@@ -56,14 +56,14 @@ func AuthRouter(app *fiber.App) {
 	teacher.Get("get-teacher-data", getTeacherDetailsByIdHandler.GetTeacherDetailById)
 	teacher.Post("add-class", addClass.AddClass)
 	teacher.Put("update-class/:id", editClass.UpdateClass)
-	teacher.Delete("delete-class", deleteClass.DeleteClass)
+	teacher.Delete("delete-class/:id", deleteClass.DeleteClass)
 	teacher.Get("class-detail", classDetail.FetchClassDetail)
 	teacher.Get("get-students", studentsListing.FetchStudentsListing)
 
 	// task
 	teacher.Post("add-task", addTask.AddTask)
 	teacher.Put("update-task/:id", editTask.UpdateTask)
-	teacher.Delete("delete-task", deleteTask.DeleteTask)
+	teacher.Delete("delete-task/:id", deleteTask.DeleteTask)
 	teacher.Get("get-tasks", taskListing.FetchTasksListing)
 	teacher.Get("task-detail", taskDetail.FetchTaskDetail)
 
