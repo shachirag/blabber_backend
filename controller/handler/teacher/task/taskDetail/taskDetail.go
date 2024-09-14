@@ -65,7 +65,36 @@ func FetchTaskDetail(c *fiber.Ctx) error {
 		})
 	}
 
+	classStudentIDs := make(map[primitive.ObjectID]struct{})
+	for _, student := range classEntity.Students {
+		classStudentIDs[student.Id] = struct{}{}
+	}
+
+	// Initialize the completion status and completed count
+	var completionStatusList []CompletetionStatus
+	completedCount := 0
+
+	// Filter students who are in both the task and the class
+	for _, student := range taskEntity.Students {
+		if _, exists := classStudentIDs[student.Id]; exists {
+			if student.Status == "completed" {
+				completedCount++
+			}
+			completionStatus := CompletetionStatus{
+				ID:        student.Id,
+				FirstName: student.FirstName,
+				LastName:  student.LastName,
+				Image:     student.Image,
+				Status:    student.Status,
+			}
+			completionStatusList = append(completionStatusList, completionStatus)
+		}
+	}
+
 	taskDetailResponse := convertTaskEntityToResponse(*taskEntity)
+	taskDetailResponse.TotalStudents = int64(len(classEntity.Students))
+	taskDetailResponse.CompletedTaskStudents = int64(completedCount)
+	taskDetailResponse.CompletetionStatus = completionStatusList
 	taskDetailResponse.ClassAssignTo = classEntity.ClassName
 	taskDetailResponse.ClassIcon = classEntity.ClassIcon
 

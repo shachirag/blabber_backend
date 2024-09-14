@@ -42,35 +42,16 @@ type CompletetionStatus struct {
 
 func convertTaskEntityToResponse(taskEntity taskentity.Task) TasksDetailResponse {
 
-	completedCount := 0
-	var completionStatusList []CompletetionStatus
-	for _, student := range taskEntity.Students {
-		if student.Status == "completed" {
-			completedCount++
-		}
-		completionStatus := CompletetionStatus{
-			ID:        student.Id,
-			FirstName: student.FirstName,
-			LastName:  student.LastName,
-			Image:     student.Image,
-			Status:    student.Status,
-		}
-		completionStatusList = append(completionStatusList, completionStatus)
-	}
-
 	return TasksDetailResponse{
-		ID:                    taskEntity.ID,
-		TaskTopic:             taskEntity.TaskTopic,
-		TaskIcon:              taskEntity.TaskIcon,
-		CreatedAt:             taskEntity.CreatedAt,
-		DueDate:               taskEntity.DueDate,
-		Duration:              taskEntity.Duration,
-		Name:                  taskEntity.Name,
-		TotalStudents:         int64(len(taskEntity.Students)),
-		CompletetionStatus:    completionStatusList,
-		CompletedTaskStudents: int64(completedCount),
-		UpdatedAt:             taskEntity.UpdatedAt,
-		Vocab:                 taskEntity.Vocab,
-		TaskStatus:            taskEntity.TaskStatus,
+		ID:         taskEntity.ID,
+		TaskTopic:  taskEntity.TaskTopic,
+		TaskIcon:   taskEntity.TaskIcon,
+		CreatedAt:  taskEntity.CreatedAt,
+		DueDate:    taskEntity.DueDate,
+		Duration:   taskEntity.Duration,
+		Name:       taskEntity.Name,
+		UpdatedAt:  taskEntity.UpdatedAt,
+		Vocab:      taskEntity.Vocab,
+		TaskStatus: taskEntity.TaskStatus,
 	}
 }

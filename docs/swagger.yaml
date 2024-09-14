@@ -861,10 +861,6 @@ paths:
           type: string
         name: students
         type: array
-      - description: classIcon
-        in: formData
-        name: classIcon
-        type: file
       produces:
       - application/json
       - application/json
@@ -1118,19 +1114,12 @@ paths:
       - in: formData
         name: grade
         type: string
-      - in: formData
-        name: oldClassIcon
-        type: string
       - collectionFormat: csv
         in: formData
         items:
           type: string
         name: students
         type: array
-      - description: new class icon
-        in: formData
-        name: newClassIcon
-        type: file
       produces:
       - application/json
       responses:

@@ -17,21 +17,22 @@ func StringIsEmpty(s string) bool {
 
 func SendSmsTWilio(phone string) error {
 
-	serviceID, hasServiceId := os.LookupEnv("TWILIO_SERVICE_ID")
+	serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")
 	if !hasServiceId || StringIsEmpty(serviceID) {
 		return errors.New("set Twilio_service_ID environment variable")
 	}
-	message_data, _ := os.LookupEnv("MESSAGE_ENV")
+	// message_data, _ := os.LookupEnv("MESSAGE_ENV")
 
-	if message_data != "true" {
-		fmt.Println("Skipping SMS sending as MESSAGE_ENV is not 'true'")
-		return nil
-	}
+	// if message_data != "true" {
+	// 	fmt.Println("Skipping SMS sending as MESSAGE_ENV is not 'true'")
+	// 	return nil
+	// }
 
 	client := twilio.NewRestClient()
 
 	params := &verify.CreateVerificationParams{}
-	params.SetTo(phone)
+		// params.SetFrom("+972529264648")
+	params.SetTo("+14138932068")
 	params.SetChannel("sms")
 
 	resp, err := client.VerifyV2.CreateVerification(serviceID, params)
@@ -57,14 +58,15 @@ func VerifyOtpTwilio(otp string, phone string) (string, error) {
 	// } else {
 	// 	return "not", errors.New("OTP mismatch, try again")
 	// }
-	serviceID, hasServiceId := os.LookupEnv("TWILIO_SERVICE_ID")
+	fmt.Println("--------------------", phone)
+	serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")
 	if !hasServiceId || StringIsEmpty(serviceID) {
 		return "", errors.New("set Twilio_service_ID environment variable")
 	}
 	client := twilio.NewRestClient()
 
 	params := &verify.CreateVerificationCheckParams{}
-	params.SetTo(phone)
+	params.SetTo("+14138932068")
 	params.SetCode(otp)
 	// params.SetCode(fixedOtp)
 
@@ -90,7 +92,7 @@ func VerifyOtpTwilio(otp string, phone string) (string, error) {
 // 	messageBody := fmt.Sprintf("Hi there, your appointment is scheduled on %s at time %s, venue %s.", date, time, businessName)
 // 	fmt.Println("message body ----- ", messageBody)
 // 	params := &api.CreateMessageParams{}
-// 	params.SetFrom("+972529264648")
+// 	params.SetFrom("+972524278042")
 // 	params.SetBody(messageBody)
 // 	params.SetTo(phone)
 

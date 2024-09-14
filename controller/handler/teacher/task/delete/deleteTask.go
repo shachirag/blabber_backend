@@ -40,15 +40,6 @@ func DeleteTask(c *fiber.Ctx) error {
 		})
 	}
 
-	err = task.CheckActivTaskByTaskId(taskObjID)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(DeleteTaskResModel{
-			Status:         false,
-			DevMessage:     "Cannot delete task as it is currently active: " + err.Error(),
-			DisplayMessage: "You cannot delete this task because it is currently active.",
-		})
-	}
-
 	filter := bson.M{"_id": taskObjID}
 
 	update := bson.M{

@@ -1,16 +1,19 @@
 package editClass
 
 import (
+	"blabber/dataAccess/dataSource"
 	"blabber/dataAccess/entity/classEntity"
 	classes "blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/student"
-	"blabber/dataAccess/repo/task"
+	task "blabber/dataAccess/repo/task"
 	"context"
+	"errors"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 // @Summary Update class
@@ -22,7 +25,6 @@ import (
 //
 // @Param id path string true "class ID"
 // @Param teacher formData EditClassReqModel true "Update class"
-// @Param newClassIcon formData file false "new class icon"
 // @Produce json
 // @Success 200 {object} EditClassResModel
 // @Router /api/teacher/update-class/{id} [put]
@@ -59,15 +61,6 @@ func UpdateClass(c *fiber.Ctx) error {
 		})
 	}
 
-	err = task.CheckActivTaskByClassId(classObjID)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(EditClassResModel{
-			Status:         false,
-			DevMessage:     "Cannot edit class with active tasks: " + err.Error(),
-			DisplayMessage: "You cannot edit this class because there are active tasks.",
-		})
-	}
-
 	var studentIDs []primitive.ObjectID
 	for _, studentID := range data.Students {
 		objID, err := primitive.ObjectIDFromHex(studentID)
@@ -88,34 +81,6 @@ func UpdateClass(c *fiber.Ctx) error {
 			DisplayMessage: "Minimum one student to add mandatory",
 		})
 	}
-
-	// formFile, err := c.FormFile("newClassIcon")
-	// var imageURL string
-	// if err != nil {
-	// 	imageURL = data.OldClassIcon
-	// } else {
-	// 	file, err := formFile.Open()
-	// 	if err != nil {
-	// 		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
-	// 			Status:         false,
-	// 			DevMessage:     "Failed to open image file: " + err.Error(),
-	// 			DisplayMessage: "Invalid request!",
-	// 		})
-	// 	}
-	// 	defer file.Close()
-
-	// 	id := primitive.NewObjectID()
-	// 	fileName := fmt.Sprintf("class/%v-icon-%s", id.Hex(), formFile.Filename)
-
-	// 	imageURL, err = utility.UploadToS3(fileName, file)
-	// 	if err != nil {
-	// 		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
-	// 			Status:         false,
-	// 			DevMessage:     "Failed to upload image to S3: " + err.Error(),
-	// 			DisplayMessage: "Invalid request!",
-	// 		})
-	// 	}
-	// }
 
 	studentsData, err := student.GetStudentsByIds(studentIDs)
 	if err != nil || len(studentsData) == 0 {
@@ -149,12 +114,60 @@ func UpdateClass(c *fiber.Ctx) error {
 		},
 	}
 
-	err = classes.UpdateClassInDB(context.Background(), filter, update)
+	session, err := dataSource.GetMongoClient().StartSession()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
 			Status:         false,
-			DevMessage:     "Failed to update class: " + err.Error(),
-			DisplayMessage: "fialed to update data",
+			DevMessage:     "Failed to start session",
+			DisplayMessage: "Failed to start session",
+		})
+	}
+	defer session.EndSession(context.Background())
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+		err = classes.UpdateClassInDB(sessCtx, filter, update)
+		if err != nil {
+			return nil, errors.New("failed to update data")
+		}
+
+		tasks, err := task.GetTasksByClassId(classObjID)
+		if err != nil {
+			return nil, errors.New("failed to fetch tasks for the class")
+		}
+
+		for _, t := range tasks {
+			var taskStudentIDs []primitive.ObjectID
+			for _, studentID := range data.Students {
+				objID, err := primitive.ObjectIDFromHex(studentID)
+				if err == nil {
+					taskStudentIDs = append(taskStudentIDs, objID)
+				}
+			}
+
+			for _, student := range t.Students {
+				if student.Status == "pending" && !contains(taskStudentIDs, student.Id) {
+					err = task.RemoveStudentFromTask(sessCtx, t.ID, student.Id)
+					if err != nil {
+						return nil, errors.New("failed to remove student from task")
+					}
+				}
+			}
+
+			err = task.AddStudentsToTask(sessCtx, t.ID, taskStudentIDs)
+			if err != nil {
+				return nil, errors.New("failed to add new students to the task")
+			}
+		}
+
+		return nil, nil
+	}
+
+	_, err = session.WithTransaction(context.Background(), callback)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(EditClassResModel{
+			Status:         false,
+			DevMessage:     "Failed to edit task",
+			DisplayMessage: "Failed to complete task",
 		})
 	}
 
@@ -163,4 +176,13 @@ func UpdateClass(c *fiber.Ctx) error {
 		DevMessage:     "Data Updated Successfully",
 		DisplayMessage: "Data Updated Successfully",
 	})
+}
+
+func contains(slice []primitive.ObjectID, id primitive.ObjectID) bool {
+	for _, item := range slice {
+		if item == id {
+			return true
+		}
+	}
+	return false
 }

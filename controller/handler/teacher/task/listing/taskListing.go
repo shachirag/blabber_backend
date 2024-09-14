@@ -1,6 +1,7 @@
 package taskListing
 
 import (
+	"blabber/dataAccess/repo/classes"
 	"blabber/dataAccess/repo/task"
 	"math"
 	"strconv"
@@ -64,6 +65,20 @@ func FetchTasksListing(c *fiber.Ctx) error {
 		})
 	}
 
+	classEntity, err := classes.GetClassById(classObjID)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(GetTasksPaginationRes{
+			Status:         false,
+			DevMessage:     "Failed to fetch class details: " + err.Error(),
+			DisplayMessage: "Failed to fetch class details",
+		})
+	}
+
+	studentIDs := make(map[primitive.ObjectID]struct{})
+	for _, student := range classEntity.Students {
+		studentIDs[student.Id] = struct{}{}
+	}
+
 	response := TasksPaginationResponse{
 		Total:       0,
 		PerPage:     limit,
@@ -74,10 +89,15 @@ func FetchTasksListing(c *fiber.Ctx) error {
 
 	for _, task := range tasks {
 
-		completedCount := 0
+		var completedCount int
+		totalStudents := int64(0)
+
 		for _, student := range task.Students {
-			if student.Status == "completed" {
-				completedCount++
+			if _, exists := studentIDs[student.Id]; exists {
+				totalStudents++
+				if student.Status == "completed" {
+					completedCount++
+				}
 			}
 		}
 

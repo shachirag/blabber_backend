@@ -43,8 +43,8 @@ func VerifyOtp(c *fiber.Ctx) error {
 			DisplayMessage: err.Error(),
 		})
 	}
-
-	// _, err = utility.VerifyOtpTwilio(request.Otp, request.PhoneNumber)
+	// phone := request.DialCode + request.PhoneNumber
+	// _, err = utility.VerifyOtpTwilio(request.Otp, phone)
 	// if err != nil {
 	// 	return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
 	// 		Status:         false,

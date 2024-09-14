@@ -392,12 +392,6 @@ const docTemplate = `{
                         "collectionFormat": "csv",
                         "name": "students",
                         "in": "formData"
-                    },
-                    {
-                        "type": "file",
-                        "description": "classIcon",
-                        "name": "classIcon",
-                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -780,23 +774,12 @@ const docTemplate = `{
                         "in": "formData"
                     },
                     {
-                        "type": "string",
-                        "name": "oldClassIcon",
-                        "in": "formData"
-                    },
-                    {
                         "type": "array",
                         "items": {
                             "type": "string"
                         },
                         "collectionFormat": "csv",
                         "name": "students",
-                        "in": "formData"
-                    },
-                    {
-                        "type": "file",
-                        "description": "new class icon",
-                        "name": "newClassIcon",
                         "in": "formData"
                     }
                 ],

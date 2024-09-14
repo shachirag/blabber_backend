@@ -29,5 +29,16 @@ type Students struct {
 	LastName    string             `bson:"lastName"`
 	Image       string             `bson:"image"`
 	Status      string             `bson:"status"`
-	CompletedAt *time.Time         `bson:"completedAt,omitempty"`
+	CompletedAt *string            `bson:"completedAt,omitempty"`
+	TaskDetail  *TaskDetail        `bson:"taskDetail,omitempty"`
+}
+
+type TaskDetail struct {
+	TaskTopic string    `bson:"taskTopic"`
+	TaskIcon  string    `bson:"taskIcon"`
+	DueDate   time.Time `bson:"dueDate"`
+	Duration  string    `bson:"duration"`
+	Name      string    `bson:"name"`
+	Vocab     []string  `bson:"vocab"`
+	UpdatedAt time.Time `bson:"updatedAt"`
 }

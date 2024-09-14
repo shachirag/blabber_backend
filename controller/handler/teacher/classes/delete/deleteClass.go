@@ -2,7 +2,6 @@ package deleteClass
 
 import (
 	classes "blabber/dataAccess/repo/classes"
-	"blabber/dataAccess/repo/task"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -38,15 +37,6 @@ func DeleteClass(c *fiber.Ctx) error {
 			Status:         false,
 			DevMessage:     "Invalid class ID format",
 			DisplayMessage: "Invalid request!",
-		})
-	}
-
-	err = task.CheckActivTaskByClassId(classObjID)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(DeleteClassResModel{
-			Status:         false,
-			DevMessage:     "Cannot delete class with active tasks: " + err.Error(),
-			DisplayMessage: "You cannot delete this class because there are active tasks.",
 		})
 	}
 

@@ -56,11 +56,25 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 		},
 	}
 
+	taskEntity, err := task.GetTaskById(taskObjID)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(CompleteTaskResDto{
+			Status:         false,
+			DevMessage:     "No task found: " + err.Error(),
+			DisplayMessage: "No task found",
+		})
+	}
+
 	update := bson.M{
 		"$set": bson.M{
-			"students.$[elem].status":      "completed",
-			"students.$[elem].completedAt": time.Now().UTC(),
-			"updatedAt":                    time.Now().UTC(),
+			"students.$[elem].status":               "completed",
+			"students.$[elem].completedAt":          time.Now().UTC(),
+			"students.$[elem].taskDetail.taskTopic": taskEntity.TaskTopic,
+			"students.$[elem].taskDetail.taskIcon":  taskEntity.TaskIcon,
+			"students.$[elem].taskDetail.dueDate":   taskEntity.DueDate,
+			"students.$[elem].taskDetail.duration":  taskEntity.Duration,
+			"students.$[elem].taskDetail.name":      taskEntity.Name,
+			"students.$[elem].taskDetail.vocab":     taskEntity.Vocab,
 		},
 	}
 
@@ -108,7 +122,6 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 				return nil, fmt.Errorf("failed to update task status to ended: %w", err)
 			}
 		}
-
 
 		streakFilter := bson.M{
 			"studentId": studentData.CustomerId,
