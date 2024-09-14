@@ -99,38 +99,42 @@ func EditProfile(c *fiber.Ctx) error {
 	defer session.EndSession(context.Background())
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+		var updateErr error
+
 		if data.Role == "teacher" {
-			if err = teacher.UpdateTeacherInDB(sessCtx, filter, update); err != nil {
-				return nil, err
+			updateErr = teacher.UpdateTeacherInDB(sessCtx, filter, update)
+			if updateErr != nil {
+				return nil, updateErr
 			}
 		} else if data.Role == "student" {
-			if err = student.UpdateStudentInDB(sessCtx, filter, update); err != nil {
-				return nil, err
+			updateErr = student.UpdateStudentInDB(sessCtx, filter, update)
+			if updateErr != nil {
+				return nil, updateErr
+			}
+
+			updateStudentFilter := bson.M{
+				"students": bson.M{
+					"$elemMatch": bson.M{
+						"id": studentData.CustomerId,
+					},
+				},
+			}
+
+			updateStudentUpdate := bson.M{
+				"$set": bson.M{
+					"students.$.image": imageURL,
+				},
+			}
+
+			if updateErr = task.UpdateTasksInDB(sessCtx, updateStudentFilter, updateStudentUpdate); updateErr != nil && updateErr != mongo.ErrNoDocuments {
+				return nil, updateErr
+			}
+
+			if updateErr = classes.UpdateClassesInDB(sessCtx, updateStudentFilter, updateStudentUpdate); updateErr != nil && updateErr != mongo.ErrNoDocuments {
+				return nil, updateErr
 			}
 		} else {
 			return nil, fmt.Errorf("invalid role")
-		}
-
-		updateStudentFilter := bson.M{
-			"students": bson.M{
-				"$elemMatch": bson.M{
-					"id": studentData.CustomerId,
-				},
-			},
-		}
-
-		updateStudentUpdate := bson.M{
-			"$set": bson.M{
-				"students.$.image": imageURL,
-			},
-		}
-
-		if err = task.UpdateTasksInDB(sessCtx, updateStudentFilter, updateStudentUpdate); err != nil && err != mongo.ErrNoDocuments {
-			return nil, err
-		}
-
-		if err = classes.UpdateClassesInDB(sessCtx, updateStudentFilter, updateStudentUpdate); err != nil && err != mongo.ErrNoDocuments {
-			return nil, err
 		}
 
 		return nil, nil
