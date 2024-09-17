@@ -4,6 +4,7 @@ import (
 	"blabber/dataAccess/dataSource"
 	taskentity "blabber/dataAccess/entity/taskEntity"
 	"context"
+	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -13,9 +14,11 @@ import (
 func GetActiveTaskCountByClassIds(classIds []primitive.ObjectID) (map[primitive.ObjectID]int, error) {
 	taskColl := dataSource.GetCollection("task")
 
+	currentTime := time.Now().UTC()
 	filter := bson.M{
 		"classId":    bson.M{"$in": classIds},
 		"taskStatus": "active",
+		"dueDate":    bson.M{"$lte": currentTime},
 		"isDeleted":  false,
 	}
 

@@ -33,6 +33,7 @@ import (
 func AuthRouter(app *fiber.App) {
 
 	app.Get("health", controller.HealthCheck)
+
 	// common apis
 	api := app.Group("/api")
 	api.Post("login", teacherAuth.Login)

@@ -16,7 +16,7 @@ func FetchTasksFromDB(page, limit int, classId primitive.ObjectID, taskStatus st
 	ctx := context.Background()
 
 	skip := (page - 1) * limit
-	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"updatedAt": -1})
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit)).SetSort(bson.M{"dueDate": 1})
 
 	filter := bson.M{
 		"classId":   classId,
