@@ -16,6 +16,7 @@ type GetHomeResDto struct {
 type GetHomeRes struct {
 	CurrentStreak int64       `json:"currentStreak"`
 	BestStreak    int64       `json:"bestStreak"`
+	SchoolName    string      `json:"schoolName"`
 	Language      string      `json:"language"`
 	TeacherData   TeacherData `json:"teacher"`
 	ClassIcon     string      `json:"classIcon"`
@@ -31,7 +32,7 @@ type TeacherData struct {
 
 func TeacherEntityToAssignedTeacher(teacher *teacherEntity.Teacher) TeacherData {
 	if teacher == nil {
-		return TeacherData{} 
+		return TeacherData{}
 	}
 	return TeacherData{
 		Id:           teacher.ID,
@@ -40,4 +41,3 @@ func TeacherEntityToAssignedTeacher(teacher *teacherEntity.Teacher) TeacherData 
 		ProfileImage: teacher.ProfileImage,
 	}
 }
-

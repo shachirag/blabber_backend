@@ -13,6 +13,7 @@ type Teacher struct {
 	Academy      string             `bson:"academy"`
 	CreatedAt    time.Time          `bson:"createdAt"`
 	UpdatedAt    time.Time          `bson:"updatedAt"`
+	Grade        string             `bson:"grade"`
 	ProfileImage string             `bson:"profileImage"`
 	Email        string             `bson:"email"`
 	Phone        Phone              `bson:"phone"`

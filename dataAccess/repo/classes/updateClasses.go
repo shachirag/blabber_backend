@@ -11,7 +11,7 @@ import (
 
 func UpdateClassesInDB(ctx context.Context, filter bson.M, update bson.M) error {
 
-	updateRes, err := dataSource.GetCollection("classes").UpdateMany(ctx, filter, update)
+	updateRes, err := dataSource.GetCollection("studentss").UpdateMany(ctx, filter, update)
 	if err != nil {
 		return fmt.Errorf("failed to update class data in MongoDB: %v", err)
 	}

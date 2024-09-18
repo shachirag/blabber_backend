@@ -66,7 +66,8 @@ func FetchHomeData(c *fiber.Ctx) error {
 		Language:      "English",
 		TeacherData:   TeacherEntityToAssignedTeacher(teacher),
 		ClassIcon:     assignedClass.ClassIcon,
-		Grade:         assignedClass.Grade,
+		SchoolName:    teacher.Academy,
+		Grade:         studentEntity.Grade,
 	}
 
 	return c.Status(fiber.StatusOK).JSON(GetHomeResDto{

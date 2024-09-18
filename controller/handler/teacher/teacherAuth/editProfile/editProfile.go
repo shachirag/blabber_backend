@@ -9,7 +9,6 @@ import (
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
 	"context"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -45,9 +44,6 @@ func EditProfile(c *fiber.Ctx) error {
 			DisplayMessage: "Invalid Request",
 		})
 	}
-
-	abc, _ := json.Marshal(data)
-	fmt.Println(string(abc))
 
 	studentData := middleware.GetCustomerMiddlewareData(c)
 
