@@ -18,7 +18,7 @@ func GetActiveTaskCountByClassIds(classIds []primitive.ObjectID) (map[primitive.
 	filter := bson.M{
 		"classId":    bson.M{"$in": classIds},
 		"taskStatus": "active",
-		"dueDate":    bson.M{"$lte": currentTime},
+		"dueDate":    bson.M{"$gt": currentTime},
 		"isDeleted":  false,
 	}
 
