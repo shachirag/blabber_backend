@@ -3,7 +3,6 @@ package classes
 import (
 	"blabber/dataAccess/dataSource"
 	"blabber/dataAccess/entity/classEntity"
-	"blabber/utility"
 	"context"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -16,8 +15,8 @@ func GetAllClassesByTeacherId(teacherId primitive.ObjectID) ([]*classEntity.Clas
 	filter := bson.M{"teacherId": teacherId, "isDeleted": false}
 
 	collation := &options.Collation{
-		Locale: "en",  
-		Strength: 1,   
+		Locale:   "en",
+		Strength: 1,
 	}
 
 	opts := options.Find().
@@ -39,8 +38,6 @@ func GetAllClassesByTeacherId(teacherId primitive.ObjectID) ([]*classEntity.Clas
 		}
 		classes = append(classes, &class)
 	}
-	if len(classes) == 0 {
-		return nil, utility.ErrNotFound
-	}
+
 	return classes, nil
 }

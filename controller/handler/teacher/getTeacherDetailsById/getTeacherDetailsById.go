@@ -59,13 +59,16 @@ func GetTeacherDetailById(c *fiber.Ctx) error {
 		classIDs = append(classIDs, class.ID)
 	}
 
-	activeTaskMap, err := task.GetActiveTaskCountByClassIds(classIDs)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(GetTeacherDetailsByIdRes{
-			Status:         false,
-			DevMessage:     "Internal server error: " + err.Error(),
-			DisplayMessage: "There's an issue while fetching active task details!",
-		})
+	var activeTaskMap map[primitive.ObjectID]int
+	if len(classIDs) > 0 {
+		activeTaskMap, err = task.GetActiveTaskCountByClassIds(classIDs)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(GetTeacherDetailsByIdRes{
+				Status:         false,
+				DevMessage:     "Internal server error: " + err.Error(),
+				DisplayMessage: "There's an issue while fetching active task details!",
+			})
+		}
 	}
 
 	response := TeacherResModel{
