@@ -15,7 +15,14 @@ func GetAllClassesByTeacherId(teacherId primitive.ObjectID) ([]*classEntity.Clas
 	classColl := dataSource.GetCollection("classes")
 	filter := bson.M{"teacherId": teacherId, "isDeleted": false}
 
-	opts := options.Find().SetSort(bson.D{{Key: "className", Value: 1}})
+	collation := &options.Collation{
+		Locale: "en",  
+		Strength: 1,   
+	}
+
+	opts := options.Find().
+		SetSort(bson.D{{Key: "className", Value: 1}}).
+		SetCollation(collation)
 
 	cursor, err := classColl.Find(context.Background(), filter, opts)
 	if err != nil {
