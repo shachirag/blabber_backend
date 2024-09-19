@@ -20,6 +20,52 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/add-image-password": {
+            "post": {
+                "description": "Update profile",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis for student and teacher"
+                ],
+                "summary": "Update profile",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "name": "id",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "password",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "name": "role",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "newProfileImage",
+                        "name": "newProfileImage",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/addimagepassword.AddImagePassordResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/api/get-classIcons": {
             "get": {
                 "description": "Retrieve all class icons",
@@ -126,6 +172,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/profile/change-password": {
+            "put": {
+                "description": "change customer Password for both student and teacher",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis for student and teacher"
+                ],
+                "summary": "Change customer Password",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Change password of customer",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/changepassword.ChangePasswordReqModel"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/changepassword.ChangePasswordResModel"
+                        }
+                    }
+                }
+            }
+        },
         "/api/profile/edit-profile": {
             "put": {
                 "description": "Update profile",
@@ -206,6 +293,74 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/verifyOtp.TeacherVerifyResModel"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/resend-otp": {
+            "post": {
+                "description": "Resend 5 digit OTP to email",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis for student and teacher"
+                ],
+                "summary": "Resend OTP",
+                "parameters": [
+                    {
+                        "description": "Resend 6 digit OTP to email",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/resendOtp.ResendOtpReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/resendOtp.ResendPasswordResDto"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/student-teacher-login": {
+            "post": {
+                "description": "login with password",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis for student and teacher"
+                ],
+                "summary": "login with password",
+                "parameters": [
+                    {
+                        "description": "Login request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/loginwithpassword.LoginWithPasswordReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Login successful",
                         "schema": {
                             "$ref": "#/definitions/verifyOtp.TeacherVerifyResModel"
                         }
@@ -880,7 +1035,7 @@ const docTemplate = `{
         "addClass.AddClassResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -923,7 +1078,52 @@ const docTemplate = `{
         "addTask.AddTaskResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "addimagepassword.AddImagePassordResDto": {
+            "type": "object",
+            "properties": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "changepassword.ChangePasswordReqModel": {
+            "type": "object",
+            "properties": {
+                "confirmPassword": {
+                    "type": "string"
+                },
+                "currentPassword": {
+                    "type": "string"
+                },
+                "newPassword": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "changepassword.ChangePasswordResModel": {
+            "type": "object",
+            "properties": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1043,6 +1243,9 @@ const docTemplate = `{
                 "firstName": {
                     "type": "string"
                 },
+                "isImagePasswordPresent": {
+                    "type": "boolean"
+                },
                 "lastName": {
                     "type": "string"
                 },
@@ -1078,6 +1281,9 @@ const docTemplate = `{
                 "firstName": {
                     "type": "string"
                 },
+                "isImagePasswordPresent": {
+                    "type": "boolean"
+                },
                 "lastName": {
                     "type": "string"
                 },
@@ -1112,7 +1318,7 @@ const docTemplate = `{
         "deleteClass.DeleteClassResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1126,7 +1332,7 @@ const docTemplate = `{
         "deleteTask.DeleteTaskResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1140,7 +1346,7 @@ const docTemplate = `{
         "editClass.EditClassResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1154,7 +1360,7 @@ const docTemplate = `{
         "editProfile.EditProfileResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1197,7 +1403,7 @@ const docTemplate = `{
         "editTask.EditTaskResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1245,7 +1451,7 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1288,7 +1494,7 @@ const docTemplate = `{
                 "TeacherResModel": {
                     "$ref": "#/definitions/getTeacherDetailsByIdHandler.TeacherResModel"
                 },
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1354,6 +1560,9 @@ const docTemplate = `{
                 "language": {
                     "type": "string"
                 },
+                "schoolName": {
+                    "type": "string"
+                },
                 "teacher": {
                     "$ref": "#/definitions/homeData.TeacherData"
                 }
@@ -1390,6 +1599,48 @@ const docTemplate = `{
                 },
                 "profileImage": {
                     "type": "string"
+                }
+            }
+        },
+        "loginwithpassword.LoginWithPasswordReqDto": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "resendOtp.ResendOtpReqDto": {
+            "type": "object",
+            "properties": {
+                "dialCode": {
+                    "type": "string"
+                },
+                "phoneNumber": {
+                    "type": "string"
+                }
+            }
+        },
+        "resendOtp.ResendPasswordResDto": {
+            "type": "object",
+            "properties": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },
@@ -1638,7 +1889,7 @@ const docTemplate = `{
                         "$ref": "#/definitions/taskTopicsListing.TaskTopicsRes"
                     }
                 },
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1666,7 +1917,7 @@ const docTemplate = `{
         "teacherAuth.TeacherLoginResModel": {
             "type": "object",
             "properties": {
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
@@ -1806,7 +2057,7 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
-                "devmessage": {
+                "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {

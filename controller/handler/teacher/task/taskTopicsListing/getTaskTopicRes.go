@@ -2,7 +2,7 @@ package taskTopicsListing
 
 type TaskTopicsResModel struct {
 	Status         bool            `json:"status"`
-	DevMessage     string          `json:"devmessage"`
+	DevMessage     string          `json:"devMessage"`
 	DisplayMessage string          `json:"displayMessage"`
 	Data           []TaskTopicsRes `json:"data"`
 }

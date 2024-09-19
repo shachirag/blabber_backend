@@ -21,10 +21,14 @@ import (
 	taskTopicListing "blabber/controller/handler/teacher/task/taskTopicsListing"
 	editTask "blabber/controller/handler/teacher/task/update"
 	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
+	changepassword "blabber/controller/handler/teacher/teacherAuth/changePassword"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
 	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
 	teacherAuth "blabber/controller/handler/teacher/teacherAuth/login"
+	loginwithpassword "blabber/controller/handler/teacher/teacherAuth/loginWithPassword"
 	"blabber/controller/handler/teacher/teacherAuth/verifyOtp"
+	"blabber/controller/handler/teacher/teacherAuth/resendOtp"
+	"blabber/controller/handler/teacher/teacherAuth/addImagePassword"
 	"os"
 
 	"github.com/gofiber/fiber/v2"
@@ -33,12 +37,14 @@ import (
 func AuthRouter(app *fiber.App) {
 
 	app.Get("health", controller.HealthCheck)
-	app.Get("add-data", completeTask.AddData)
 
 	// common apis
 	api := app.Group("/api")
 	api.Post("login", teacherAuth.Login)
 	api.Post("verifyOtp", verifyOtp.VerifyOtp)
+	api.Post("student-teacher-login", loginwithpassword.LoginWithPassword)
+	api.Post("resend-otp", resendOtp.ResendOTP)
+	api.Post("add-image-password", addimagepassword.AddImagePassword)
 	api.Get("task-topics", taskTopicListing.GetTaskTopicsHandler)
 	api.Get("get-vocabularies", vocabularies.GetTaskTopicsHandler)
 	api.Get("get-classIcons", getClassIcons.GetClassIconsHandler)
@@ -51,6 +57,7 @@ func AuthRouter(app *fiber.App) {
 	profile.Use(jwt, middleware.CustomerData)
 	profile.Get("get-profile-data", profileData.FetchProfileData)
 	profile.Put("edit-profile", editProfile.EditProfile)
+	profile.Put("change-password", changepassword.ChangePassword)
 
 	//teacher
 	teacher := api.Group("/teacher")

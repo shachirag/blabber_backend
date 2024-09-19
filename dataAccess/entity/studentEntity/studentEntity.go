@@ -19,6 +19,7 @@ type Student struct {
 	Phone        Phone              `bson:"phone"`
 	TeacherId    primitive.ObjectID `bson:"teacherId"`
 	Grade        string             `bson:"grade"`
+	Password     string             `bson:"password"`
 	ProfileImage string             `bson:"profileImage"`
 	CreatedAt    time.Time          `bson:"createdAt"`
 	UpdatedAt    time.Time          `bson:"updatedAt"`

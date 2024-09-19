@@ -2,7 +2,6 @@ package verifyOtp
 
 import commonModels "blabber/controller/handler/commonModel"
 
-// package adminSignupVerifyOtpHandler
 type TeacherVerifyResModel struct {
 	Status         bool     `json:"status"`
 	DevMessage     string   `json:"devMessage"`

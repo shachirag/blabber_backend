@@ -2,6 +2,6 @@ package editClass
 
 type EditClassResModel struct {
 	Status         bool   `json:"status"`
-	DevMessage     string `json:"devmessage"`
+	DevMessage     string `json:"devMessage"`
 	DisplayMessage string `json:"displayMessage"`
 }

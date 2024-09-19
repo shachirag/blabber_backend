@@ -2,7 +2,7 @@ package vocabularies
 
 type VocabulriesResModel struct {
 	Status         bool     `json:"status"`
-	DevMessage     string   `json:"devmessage"`
+	DevMessage     string   `json:"devMessage"`
 	DisplayMessage string   `json:"displayMessage"`
 	Data           []string `json:"data"`
 }

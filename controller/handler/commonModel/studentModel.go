@@ -9,16 +9,17 @@ import (
 )
 
 type StudentModel struct {
-	ID              primitive.ObjectID `json:"_id,omitempty"`
-	FirstName       string             `json:"firstName"`
-	LastName        string             `json:"lastName"`
-	CreatedAt       time.Time          `json:"createdAt"`
-	UpdatedAt       time.Time          `json:"updatedAt"`
-	ProfileImage    string             `json:"profileImage"`
-	Email           string             `json:"email"`
-	Phone           Phone              `json:"phone"`
-	Role            string             `json:"role"`
-	AssignedTeacher *AssignedTeacher   `json:"assignedTeacher"`
+	ID                     primitive.ObjectID `json:"_id,omitempty"`
+	FirstName              string             `json:"firstName"`
+	LastName               string             `json:"lastName"`
+	CreatedAt              time.Time          `json:"createdAt"`
+	UpdatedAt              time.Time          `json:"updatedAt"`
+	ProfileImage           string             `json:"profileImage"`
+	Email                  string             `json:"email"`
+	Phone                  Phone              `json:"phone"`
+	Role                   string             `json:"role"`
+	AssignedTeacher        *AssignedTeacher   `json:"assignedTeacher"`
+	IsImagePasswordPresent bool               `json:"isImagePasswordPresent"`
 }
 
 type AssignedTeacher struct {
@@ -29,6 +30,12 @@ type AssignedTeacher struct {
 }
 
 func StudentEntityToModel(entity *studentEntity.Student) *StudentModel {
+
+	isImagePasswordPresent := false
+	if entity.ProfileImage != "" && entity.Password != "" {
+		isImagePasswordPresent = true
+	}
+
 	return &StudentModel{
 		ID:        entity.ID,
 		FirstName: entity.FirstName,
@@ -42,7 +49,8 @@ func StudentEntityToModel(entity *studentEntity.Student) *StudentModel {
 			DialCode: entity.Phone.DialCode,
 			Number:   entity.Phone.Number,
 		},
-		Role: "student",
+		Role:                   "student",
+		IsImagePasswordPresent: isImagePasswordPresent,
 	}
 }
 

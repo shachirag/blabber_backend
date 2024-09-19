@@ -2,7 +2,7 @@ basePath: /
 definitions:
   addClass.AddClassResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -30,7 +30,36 @@ definitions:
     type: object
   addTask.AddTaskResModel:
     properties:
-      devmessage:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  addimagepassword.AddImagePassordResDto:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  changepassword.ChangePasswordReqModel:
+    properties:
+      confirmPassword:
+        type: string
+      currentPassword:
+        type: string
+      newPassword:
+        type: string
+      role:
+        type: string
+    type: object
+  changepassword.ChangePasswordResModel:
+    properties:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -108,6 +137,8 @@ definitions:
         type: string
       firstName:
         type: string
+      isImagePasswordPresent:
+        type: boolean
       lastName:
         type: string
       phone:
@@ -131,6 +162,8 @@ definitions:
         type: string
       firstName:
         type: string
+      isImagePasswordPresent:
+        type: boolean
       lastName:
         type: string
       phone:
@@ -153,7 +186,7 @@ definitions:
     type: object
   deleteClass.DeleteClassResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -162,7 +195,7 @@ definitions:
     type: object
   deleteTask.DeleteTaskResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -171,7 +204,7 @@ definitions:
     type: object
   editClass.EditClassResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -180,7 +213,7 @@ definitions:
     type: object
   editProfile.EditProfileResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -208,7 +241,7 @@ definitions:
     type: object
   editTask.EditTaskResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -239,7 +272,7 @@ definitions:
         items:
           type: string
         type: array
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -267,7 +300,7 @@ definitions:
     properties:
       TeacherResModel:
         $ref: '#/definitions/getTeacherDetailsByIdHandler.TeacherResModel'
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -310,6 +343,8 @@ definitions:
         type: string
       language:
         type: string
+      schoolName:
+        type: string
       teacher:
         $ref: '#/definitions/homeData.TeacherData'
     type: object
@@ -334,6 +369,33 @@ definitions:
         type: string
       profileImage:
         type: string
+    type: object
+  loginwithpassword.LoginWithPasswordReqDto:
+    properties:
+      dialCode:
+        type: string
+      password:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+    type: object
+  resendOtp.ResendOtpReqDto:
+    properties:
+      dialCode:
+        type: string
+      phoneNumber:
+        type: string
+    type: object
+  resendOtp.ResendPasswordResDto:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
     type: object
   studentsListing.GetStudentRes:
     properties:
@@ -495,7 +557,7 @@ definitions:
         items:
           $ref: '#/definitions/taskTopicsListing.TaskTopicsRes'
         type: array
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -513,7 +575,7 @@ definitions:
     type: object
   teacherAuth.TeacherLoginResModel:
     properties:
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -604,7 +666,7 @@ definitions:
         items:
           type: string
         type: array
-      devmessage:
+      devMessage:
         type: string
       displayMessage:
         type: string
@@ -621,6 +683,35 @@ info:
   title: blabber
   version: 0.0.1
 paths:
+  /api/add-image-password:
+    post:
+      consumes:
+      - application/json
+      description: Update profile
+      parameters:
+      - in: formData
+        name: id
+        type: string
+      - in: formData
+        name: password
+        type: string
+      - in: formData
+        name: role
+        type: string
+      - description: newProfileImage
+        in: formData
+        name: newProfileImage
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/addimagepassword.AddImagePassordResDto'
+      summary: Update profile
+      tags:
+      - common apis for student and teacher
   /api/get-classIcons:
     get:
       consumes:
@@ -690,6 +781,33 @@ paths:
       summary: Teacher Login
       tags:
       - common apis for student and teacher
+  /api/profile/change-password:
+    put:
+      consumes:
+      - application/json
+      description: change customer Password for both student and teacher
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Change password of customer
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/changepassword.ChangePasswordReqModel'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/changepassword.ChangePasswordResModel'
+      summary: Change customer Password
+      tags:
+      - common apis for student and teacher
   /api/profile/edit-profile:
     put:
       consumes:
@@ -745,6 +863,50 @@ paths:
           schema:
             $ref: '#/definitions/verifyOtp.TeacherVerifyResModel'
       summary: Fetch data
+      tags:
+      - common apis for student and teacher
+  /api/resend-otp:
+    post:
+      consumes:
+      - application/json
+      description: Resend 5 digit OTP to email
+      parameters:
+      - description: Resend 6 digit OTP to email
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/resendOtp.ResendOtpReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/resendOtp.ResendPasswordResDto'
+      summary: Resend OTP
+      tags:
+      - common apis for student and teacher
+  /api/student-teacher-login:
+    post:
+      consumes:
+      - application/json
+      description: login with password
+      parameters:
+      - description: Login request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/loginwithpassword.LoginWithPasswordReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful
+          schema:
+            $ref: '#/definitions/verifyOtp.TeacherVerifyResModel'
+      summary: login with password
       tags:
       - common apis for student and teacher
   /api/student/complete-task:

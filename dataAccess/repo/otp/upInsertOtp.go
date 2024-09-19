@@ -13,7 +13,6 @@ import (
 func UpInsertOtp(otpDetails otpEntity.OtpEntity) error {
 	otpColl := dataSource.GetCollection("otp")
 
-	// Create the OTP document
 	filter := bson.M{
 		"phone.dialCode": otpDetails.Phone.DialCode,
 		"phone.number":otpDetails.Phone.Number,

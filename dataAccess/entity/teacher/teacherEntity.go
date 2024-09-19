@@ -14,6 +14,7 @@ type Teacher struct {
 	CreatedAt    time.Time          `bson:"createdAt"`
 	UpdatedAt    time.Time          `bson:"updatedAt"`
 	Grade        string             `bson:"grade"`
+	Password     string             `bson:"password"`
 	ProfileImage string             `bson:"profileImage"`
 	Email        string             `bson:"email"`
 	Phone        Phone              `bson:"phone"`
