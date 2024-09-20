@@ -378,8 +378,6 @@ definitions:
         type: string
       phoneNumber:
         type: string
-      role:
-        type: string
     type: object
   resendOtp.ResendOtpReqDto:
     properties:
@@ -570,8 +568,6 @@ definitions:
         type: string
       phoneNumber:
         type: string
-      role:
-        type: string
     type: object
   teacherAuth.TeacherLoginResModel:
     properties:
@@ -643,8 +639,6 @@ definitions:
       otp:
         type: string
       phoneNumber:
-        type: string
-      role:
         type: string
     type: object
   verifyOtp.TeacherVerifyResModel:
@@ -1328,7 +1322,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: verify otp for login
+      description: Verify OTP for login
       parameters:
       - description: Login request
         in: body
@@ -1340,10 +1334,10 @@ paths:
       - application/json
       responses:
         "200":
-          description: OTP sent successfully
+          description: OTP verified successfully
           schema:
             $ref: '#/definitions/verifyOtp.TeacherVerifyResModel'
-      summary: Teacher verify otp
+      summary: Verify OTP for login
       tags:
       - common apis for student and teacher
 swagger: "2.0"

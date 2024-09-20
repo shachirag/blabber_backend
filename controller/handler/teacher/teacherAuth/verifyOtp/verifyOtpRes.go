@@ -7,6 +7,7 @@ type TeacherVerifyResModel struct {
 	DevMessage     string   `json:"devMessage"`
 	DisplayMessage string   `json:"displayMessage"`
 	Response       Response `json:"response"`
+	Role           string   `json:"role"`
 	Token          string   `json:"token"`
 }
 type Response struct {

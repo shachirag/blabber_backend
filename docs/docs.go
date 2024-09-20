@@ -998,7 +998,7 @@ const docTemplate = `{
         },
         "/api/verifyOtp": {
             "post": {
-                "description": "verify otp for login",
+                "description": "Verify OTP for login",
                 "consumes": [
                     "application/json"
                 ],
@@ -1008,7 +1008,7 @@ const docTemplate = `{
                 "tags": [
                     "common apis for student and teacher"
                 ],
-                "summary": "Teacher verify otp",
+                "summary": "Verify OTP for login",
                 "parameters": [
                     {
                         "description": "Login request",
@@ -1022,7 +1022,7 @@ const docTemplate = `{
                 ],
                 "responses": {
                     "200": {
-                        "description": "OTP sent successfully",
+                        "description": "OTP verified successfully",
                         "schema": {
                             "$ref": "#/definitions/verifyOtp.TeacherVerifyResModel"
                         }
@@ -1613,9 +1613,6 @@ const docTemplate = `{
                 },
                 "phoneNumber": {
                     "type": "string"
-                },
-                "role": {
-                    "type": "string"
                 }
             }
         },
@@ -1908,9 +1905,6 @@ const docTemplate = `{
                 },
                 "phoneNumber": {
                     "type": "string"
-                },
-                "role": {
-                    "type": "string"
                 }
             }
         },
@@ -2021,9 +2015,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "phoneNumber": {
-                    "type": "string"
-                },
-                "role": {
                     "type": "string"
                 }
             }

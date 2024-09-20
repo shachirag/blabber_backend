@@ -7,11 +7,8 @@ import (
 type TeacherLoginVerifyReqModel struct {
 	PhoneNumber string `json:"phoneNumber"`
 	DialCode    string `json:"dialCode"`
-	Role        string `json:"role"`
 	Otp         string `json:"otp"`
 }
-
-
 
 func (obj *TeacherLoginVerifyReqModel) validation() error {
 	if obj.Otp == "" {

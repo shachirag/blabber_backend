@@ -8,7 +8,6 @@ import (
 type TeacherLoginReqModel struct {
 	PhoneNumber string `json:"phoneNumber"`
 	DialCode    string `json:"dialCode"`
-	Role        string `json:"role"`
 }
 
 func (obj TeacherLoginReqModel) ConvertTeacherLoginReqModelToEntity(otp string) otpEntity.OtpEntity {

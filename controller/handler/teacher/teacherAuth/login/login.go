@@ -34,54 +34,36 @@ func Login(c *fiber.Ctx) error {
 
 	var userFound bool
 
-	if request.Role == "teacher" {
-		_, err := teacher.GetTeacherByPhoneNumber(request.PhoneNumber, request.DialCode)
-		if err != nil {
-			if err == utility.ErrNotFound {
-				userFound = false
+	_, err = teacher.GetTeacherByPhoneNumber(request.PhoneNumber, request.DialCode)
+	if err != nil {
+		if err == utility.ErrNotFound {
+			_, err = student.GetStudentByPhoneNumber(request.PhoneNumber, request.DialCode)
+			if err != nil {
+				if err == utility.ErrNotFound {
+					userFound = false
+				} else {
+					return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
+						Status:         false,
+						DevMessage:     "Error retrieving phone number: " + err.Error(),
+						DisplayMessage: "There's an issue while verifying credentials!",
+					})
+				}
 			} else {
-				return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
-					Status:         false,
-					DevMessage:     "Error retrieving phone number: " + err.Error(),
-					DisplayMessage: "There's an issue while verifying credentials!",
-				})
+				userFound = true
 			}
 		} else {
-			userFound = true
-		}
-	} else if request.Role == "student" {
-		_, err := student.GetStudentByPhoneNumber(request.PhoneNumber, request.DialCode)
-		if err != nil {
-			if err == utility.ErrNotFound {
-				userFound = false
-			} else {
-				return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
-					Status:         false,
-					DevMessage:     "Error retrieving phone number: " + err.Error(),
-					DisplayMessage: "There's an issue while verifying credentials!",
-				})
-			}
-		} else {
-			userFound = true
+			return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
+				Status:         false,
+				DevMessage:     "Error retrieving phone number: " + err.Error(),
+				DisplayMessage: "There's an issue while verifying credentials!",
+			})
 		}
 	} else {
-		return c.Status(fiber.StatusBadRequest).JSON(TeacherLoginResModel{
-			Status:         false,
-			DevMessage:     "Invalid role",
-			DisplayMessage: "Invalid role specified!",
-		})
+		userFound = true
 	}
 
 	if userFound {
-		// err = utility.SendSmsTWilio(request.PhoneNumber + "" + request.PhoneNumber)
-		// if err != nil {
-		// 	return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
-		// 		Status:         false,
-		// 		DevMessage:     "Error sending OTP: " + err.Error(),
-		// 		DisplayMessage: "There's an issue during login!",
-		// 	})
-		// }
-		fourDigitOtp := "11111"
+		fourDigitOtp := "11111" 
 		res := request.ConvertTeacherLoginReqModelToEntity(fourDigitOtp)
 
 		err = otp.UpInsertOtp(res)
