@@ -71,6 +71,29 @@ func AddTask(c *fiber.Ctx) error {
 		})
 	}
 
+	existingTaskFilter := bson.M{
+		"name":       data.TaskName,
+		"classId":    data.ClassId,
+		"taskStatus": "active",
+	}
+
+	existingTask, err := task.GetTaskByFilter(existingTaskFilter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(AddTaskResModel{
+			Status:         false,
+			DevMessage:     fmt.Sprintf("Failed to check existing tasks: %v", err),
+			DisplayMessage: "Failed to check existing tasks",
+		})
+	}
+
+	if existingTask != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(AddTaskResModel{
+			Status:         false,
+			DevMessage:     "This group already has an existing task with this name",
+			DisplayMessage: "This group already has an existing task with this name",
+		})
+	}
+
 	var studentsData []taskentity.Students
 	var streakData []streakEntity.Streak
 	studentIDs := make([]primitive.ObjectID, len(classEntity.Students))
