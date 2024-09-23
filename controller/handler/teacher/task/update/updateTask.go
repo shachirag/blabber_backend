@@ -3,6 +3,7 @@ package editTask
 import (
 	task "blabber/dataAccess/repo/task"
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -52,6 +53,29 @@ func UpdateTask(c *fiber.Ctx) error {
 			Status:         false,
 			DevMessage:     "Invalid task ID format",
 			DisplayMessage: "Invalid request!",
+		})
+	}
+
+	existingTaskFilter := bson.M{
+		"name":       data.TaskName,
+		"classId":    data.ClassId,
+		"taskStatus": "active",
+	}
+
+	existingTask, err := task.GetTaskByFilter(existingTaskFilter)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(EditTaskResModel{
+			Status:         false,
+			DevMessage:     fmt.Sprintf("Failed to check existing tasks: %v", err),
+			DisplayMessage: "Failed to check existing tasks",
+		})
+	}
+
+	if existingTask != nil && existingTask.ID != taskObjID {
+		return c.Status(fiber.StatusBadRequest).JSON(EditTaskResModel{
+			Status:         false,
+			DevMessage:     "This group already has an existing task with this name",
+			DisplayMessage: "This group already has an existing task with this name",
 		})
 	}
 
