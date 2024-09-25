@@ -14,19 +14,18 @@ func FetchStudentsSideTasksWithouPaginationFromDB(studentId primitive.ObjectID) 
 
 	ctx := context.Background()
 
-	// classIds, err := GetClassIdsByStudentId(studentId)
-	// if err != nil {
-	// 	return nil, err
-	// }
+	classIds, err := GetClassIdsByStudentId(studentId)
+	if err != nil {
+		return nil, err
+	}
 
-	// if len(classIds) == 0 {
-	// 	return []taskentity.Task{}, nil
-	// }
+	if len(classIds) == 0 {
+		return []taskentity.Task{}, nil
+	}
 
 	currentTime := time.Now().UTC()
 	filter := bson.M{
-		// "classId":    bson.M{"$in": classIds},
-		// "taskStatus":    "active",
+		"classId": bson.M{"$in": classIds},
 		"students": bson.M{
 			"$elemMatch": bson.M{
 				"id":     studentId,

@@ -2031,6 +2031,9 @@ const docTemplate = `{
                 "response": {
                     "$ref": "#/definitions/verifyOtp.Response"
                 },
+                "role": {
+                    "type": "string"
+                },
                 "status": {
                     "type": "boolean"
                 },
