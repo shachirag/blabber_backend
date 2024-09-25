@@ -1,7 +1,6 @@
 package teacherAuth
 
 import (
-	"blabber/dataAccess/repo/otp"
 	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
@@ -63,15 +62,25 @@ func Login(c *fiber.Ctx) error {
 	}
 
 	if userFound {
-		fourDigitOtp := "11111" 
-		res := request.ConvertTeacherLoginReqModelToEntity(fourDigitOtp)
+		// fourDigitOtp := "11111"
+		// res := request.ConvertTeacherLoginReqModelToEntity(fourDigitOtp)
 
-		err = otp.UpInsertOtp(res)
+		// err = otp.UpInsertOtp(res)
+		// if err != nil {
+		// 	return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
+		// 		Status:         false,
+		// 		DevMessage:     "Error inserting OTP: " + err.Error(),
+		// 		DisplayMessage: "There's an issue during login!",
+		// 	})
+		// }
+
+		phoneWithDialCode := request.DialCode + request.PhoneNumber
+		err = utility.SendSmsTWilio(phoneWithDialCode)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(TeacherLoginResModel{
 				Status:         false,
-				DevMessage:     "Error inserting OTP: " + err.Error(),
-				DisplayMessage: "There's an issue during login!",
+				DevMessage:     "Error sending OTP: " + err.Error(),
+				DisplayMessage: "Failed to send OTP!",
 			})
 		}
 

@@ -4,7 +4,6 @@ import (
 	commonModels "blabber/controller/handler/commonModel"
 	studentEntity "blabber/dataAccess/entity/studentEntity"
 	teacherEntity "blabber/dataAccess/entity/teacher"
-	"blabber/dataAccess/repo/otp"
 	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
@@ -44,22 +43,31 @@ func VerifyOtp(c *fiber.Ctx) error {
 		})
 	}
 
-	otpEntity, err := otp.GetOtpByPhoneNumber(request.DialCode, request.PhoneNumber)
+	_, err = utility.VerifyOtpTwilio(request.Otp, request.DialCode+request.PhoneNumber)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
 			Status:         false,
-			DevMessage:     "OTP not found: " + err.Error(),
-			DisplayMessage: "There's an issue while verifying OTP!",
-		})
-	}
-
-	if request.Otp != otpEntity.OTP {
-		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
-			Status:         false,
-			DevMessage:     "OTP mismatch. Please try again.",
+			DevMessage:     "OTP mismatch: " + err.Error(),
 			DisplayMessage: "OTP mismatch. Please try again.",
 		})
 	}
+
+	// otpEntity, err := otp.GetOtpByPhoneNumber(request.DialCode, request.PhoneNumber)
+	// if err != nil {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+	// 		Status:         false,
+	// 		DevMessage:     "OTP not found: " + err.Error(),
+	// 		DisplayMessage: "There's an issue while verifying OTP!",
+	// 	})
+	// }
+
+	// if request.Otp != otpEntity.OTP {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+	// 		Status:         false,
+	// 		DevMessage:     "OTP mismatch. Please try again.",
+	// 		DisplayMessage: "OTP mismatch. Please try again.",
+	// 	})
+	// }
 
 	var (
 		finalResponse Response

@@ -32,7 +32,7 @@ func SendSmsTWilio(phone string) error {
 
 	params := &verify.CreateVerificationParams{}
 		// params.SetFrom("+972529264648")
-	params.SetTo("+14138932068")
+	params.SetTo(phone)
 	params.SetChannel("sms")
 
 	resp, err := client.VerifyV2.CreateVerification(serviceID, params)
@@ -66,7 +66,7 @@ func VerifyOtpTwilio(otp string, phone string) (string, error) {
 	client := twilio.NewRestClient()
 
 	params := &verify.CreateVerificationCheckParams{}
-	params.SetTo("+14138932068")
+	params.SetTo(phone)
 	params.SetCode(otp)
 	// params.SetCode(fixedOtp)
 
