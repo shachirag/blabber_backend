@@ -8,7 +8,7 @@ RUN CGO_ENABLED=0 go build -o main main.go
 FROM gcr.io/distroless/static-debian11
 COPY --from=build /app/main .
 # COPY ./propertyease-422604-firebase-adminsdk-r46nt-d571d9597c.json .
-# COPY ./public /public
+COPY ./public /public
 
 EXPOSE 8080
 CMD ["/main"]

@@ -35,7 +35,7 @@ import (
 )
 
 func AuthRouter(app *fiber.App) {
-
+	app.Static("/", "./public")
 	app.Get("health", controller.HealthCheck)
 
 	// common apis
