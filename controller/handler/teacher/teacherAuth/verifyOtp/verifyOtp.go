@@ -4,7 +4,6 @@ import (
 	commonModels "blabber/controller/handler/commonModel"
 	studentEntity "blabber/dataAccess/entity/studentEntity"
 	teacherEntity "blabber/dataAccess/entity/teacher"
-	"blabber/dataAccess/repo/otp"
 	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
@@ -62,13 +61,13 @@ func VerifyOtp(c *fiber.Ctx) error {
 	// 	})
 	// }
 
-	if request.Otp != otpEntity.OTP {
-		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
-			Status:         false,
-			DevMessage:     "OTP mismatch. Please try again.",
-			DisplayMessage: "OTP mismatch. Please try again.",
-		})
-	}
+	// if request.Otp != otpEntity.OTP {
+	// 	return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+	// 		Status:         false,
+	// 		DevMessage:     "OTP mismatch. Please try again.",
+	// 		DisplayMessage: "OTP mismatch. Please try again.",
+	// 	})
+	// }
 
 	var (
 		finalResponse Response
