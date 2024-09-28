@@ -72,7 +72,6 @@ func VerifyOtpTwilio(otp string, phone string) (string, error) {
     }
 
     if resp.Status != nil && *resp.Status == "approved" {
-        fmt.Println("OTP verification successful")
         return *resp.Status, nil
     }
 
