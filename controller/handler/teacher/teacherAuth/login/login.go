@@ -33,6 +33,10 @@ func Login(c *fiber.Ctx) error {
 
 	var userFound bool
 
+	if len(request.PhoneNumber) > 0 && request.PhoneNumber[0] == '0' {
+		request.PhoneNumber = request.PhoneNumber[1:]
+	}
+
 	_, err = teacher.GetTeacherByPhoneNumber(request.PhoneNumber, request.DialCode)
 	if err != nil {
 		if err == utility.ErrNotFound {
