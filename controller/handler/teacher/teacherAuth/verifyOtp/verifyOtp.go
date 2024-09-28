@@ -92,29 +92,32 @@ func VerifyOtp(c *fiber.Ctx) error {
 		if err == nil {
 			role = "student"
 			assignedClass, err := teacher.FetchClassesForStudent(studentEntity.ID)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(TeacherVerifyResModel{
-					Status:         false,
-					DevMessage:     "Error fetching assigned teacher: " + err.Error(),
-					DisplayMessage: "Error fetching teacher details",
-				})
-			}
-			teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
-			if err != nil {
-				return c.Status(fiber.StatusInternalServerError).JSON(TeacherVerifyResModel{
-					Status:         false,
-					DevMessage:     "No Teacher found: " + err.Error(),
-					DisplayMessage: "No Teacher found",
-				})
-			}
-
-			studentModel := commonModels.StudentEntityToModel(studentEntity)
-			if teacher != nil {
-				studentModel.AssignedTeacher = commonModels.TeacherEntityToAssignedTeacher(teacher)
-			}
-			finalResponse = Response{
-				TeacherResponse: nil,
-				StudentResponse: studentModel,
+		
+			if err == nil && assignedClass != nil && len(assignedClass.TeacherID) > 0 {
+				teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
+				if err == nil && teacher != nil {
+					studentModel := commonModels.StudentEntityToModel(studentEntity)
+					studentModel.AssignedTeacher = commonModels.TeacherEntityToAssignedTeacher(teacher)
+		
+					finalResponse = Response{
+						TeacherResponse: nil,
+						StudentResponse: studentModel,
+					}
+				} else {
+					studentModel := commonModels.StudentEntityToModel(studentEntity)
+		
+					finalResponse = Response{
+						TeacherResponse: nil,
+						StudentResponse: studentModel,
+					}
+				}
+			} else {
+				studentModel := commonModels.StudentEntityToModel(studentEntity)
+		
+				finalResponse = Response{
+					TeacherResponse: nil,
+					StudentResponse: studentModel,
+				}
 			}
 		} else {
 			return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
