@@ -31,7 +31,7 @@ func SendSmsTWilio(phone string) error {
 	client := twilio.NewRestClient()
 
 	params := &verify.CreateVerificationParams{}
-		// params.SetFrom("+972529264648")
+	// params.SetFrom("+972529264648")
 	params.SetTo(phone)
 	params.SetChannel("sms")
 
@@ -51,35 +51,34 @@ func SendSmsTWilio(phone string) error {
 }
 
 func VerifyOtpTwilio(otp string, phone string) (string, error) {
-	// const fixedOtp = "11111"
+    serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")
+    if !hasServiceId || StringIsEmpty(serviceID) {
+        return "", errors.New("set Twilio_service_ID environment variable")
+    }
 
-	// if otp == fixedOtp {
-	// 	return "approved", nil
-	// } else {
-	// 	return "not", errors.New("OTP mismatch, try again")
-	// }
-	fmt.Println("--------------------", phone)
-	serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")
-	if !hasServiceId || StringIsEmpty(serviceID) {
-		return "", errors.New("set Twilio_service_ID environment variable")
-	}
-	client := twilio.NewRestClient()
+    client := twilio.NewRestClient()
 
-	params := &verify.CreateVerificationCheckParams{}
-	params.SetTo(phone)
-	params.SetCode(otp)
-	// params.SetCode(fixedOtp)
+    params := &verify.CreateVerificationCheckParams{}
+    params.SetTo(phone)
+    params.SetCode(otp)
 
-	resp, err := client.VerifyV2.CreateVerificationCheck(serviceID, params)
-	if err != nil {
-		return "", errors.New("OTP mismatch, try again" + err.Error())
-	} else {
-		if resp.Status != nil {
-			return *resp.Status, nil
-		}
-	}
-	return "", nil
+    resp, err := client.VerifyV2.CreateVerificationCheck(serviceID, params)
+    if err != nil {
+        return "", errors.New("OTP mismatch, please try again: " + err.Error())
+    }
+
+    if resp == nil {
+        return "", errors.New("received a nil response from Twilio")
+    }
+
+    if resp.Status != nil && *resp.Status == "approved" {
+        fmt.Println("OTP verification successful")
+        return *resp.Status, nil
+    }
+
+    return "", errors.New("OTP verification failed, status: " + *resp.Status)
 }
+
 
 // func SendTwilioMessage(phone string, date string, time string, businessName string) (string, error) {
 // 	serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")

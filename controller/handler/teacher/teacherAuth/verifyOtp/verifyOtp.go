@@ -42,13 +42,19 @@ func VerifyOtp(c *fiber.Ctx) error {
 			DisplayMessage: err.Error(),
 		})
 	}
-	
-	_, err = utility.VerifyOtpTwilio(request.Otp, request.DialCode+request.PhoneNumber)
+
+	res, err := utility.VerifyOtpTwilio(request.Otp, request.DialCode+request.PhoneNumber)
 	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+		return c.Status(400).JSON(TeacherVerifyResModel{
 			Status:         false,
-			DevMessage:     "OTP mismatch: " + err.Error(),
-			DisplayMessage: "OTP mismatch. Please try again.",
+			DevMessage:     err.Error(),
+			DisplayMessage: "Otp mis match",
+		})
+	} else if res == "pending" || res == "canceled" {
+		return c.Status(400).JSON(TeacherVerifyResModel{
+			Status:         false,
+			DevMessage:     "OTP mismatch, try again" + err.Error(),
+			DisplayMessage: "OTP mismatch, try again",
 		})
 	}
 
@@ -88,20 +94,20 @@ func VerifyOtp(c *fiber.Ctx) error {
 		if err == nil {
 			role = "student"
 			assignedClass, err := teacher.FetchClassesForStudent(studentEntity.ID)
-		
+
 			if err == nil && assignedClass != nil && len(assignedClass.TeacherID) > 0 {
 				teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
 				if err == nil && teacher != nil {
 					studentModel := commonModels.StudentEntityToModel(studentEntity)
 					studentModel.AssignedTeacher = commonModels.TeacherEntityToAssignedTeacher(teacher)
-		
+
 					finalResponse = Response{
 						TeacherResponse: nil,
 						StudentResponse: studentModel,
 					}
 				} else {
 					studentModel := commonModels.StudentEntityToModel(studentEntity)
-		
+
 					finalResponse = Response{
 						TeacherResponse: nil,
 						StudentResponse: studentModel,
@@ -109,7 +115,7 @@ func VerifyOtp(c *fiber.Ctx) error {
 				}
 			} else {
 				studentModel := commonModels.StudentEntityToModel(studentEntity)
-		
+
 				finalResponse = Response{
 					TeacherResponse: nil,
 					StudentResponse: studentModel,
