@@ -48,7 +48,7 @@ func VerifyOtp(c *fiber.Ctx) error {
 		return c.Status(400).JSON(TeacherVerifyResModel{
 			Status:         false,
 			DevMessage:     err.Error(),
-			DisplayMessage: "OTP mismatch, please try again: " + err.Error(),
+			DisplayMessage: "OTP mismatch, please try again",
 		})
 	} else if res == "pending" || res == "canceled" {
 		return c.Status(400).JSON(TeacherVerifyResModel{

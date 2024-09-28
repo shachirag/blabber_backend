@@ -21,7 +21,6 @@ import (
 // @Success 200 {object} GetHomeResDto
 // @Router /api/student/get-home-data [get]
 func FetchHomeData(c *fiber.Ctx) error {
-
 	studentData := middleware.GetCustomerMiddlewareData(c)
 
 	studentEntity, err := student.GetStudentById(studentData.CustomerId)
@@ -33,21 +32,12 @@ func FetchHomeData(c *fiber.Ctx) error {
 		})
 	}
 
-	assignedClass, err := teacher.FetchClassesForStudent(studentEntity.ID)
+	teacher, err := teacher.GetTeacherById(studentEntity.TeacherId)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(GetHomeResDto{
+		return c.Status(fiber.StatusBadRequest).JSON(GetHomeResDto{
 			Status:         false,
-			DevMessage:     "Error fetching assigned teacher: " + err.Error(),
-			DisplayMessage: "Error fetching teacher details",
-		})
-	}
-
-	teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(GetHomeResDto{
-			Status:         false,
-			DevMessage:     "No Teacher found: " + err.Error(),
-			DisplayMessage: "No Teacher found",
+			DevMessage:     "Failed to get teacher: " + err.Error(),
+			DisplayMessage: "Failed to get teacher",
 		})
 	}
 
@@ -60,14 +50,20 @@ func FetchHomeData(c *fiber.Ctx) error {
 		currentStreak = streakEntity.CurrentStreak
 		bestStreak = streakEntity.BestStreak
 	}
+
 	homeData := GetHomeRes{
 		CurrentStreak: currentStreak,
 		BestStreak:    bestStreak,
 		Language:      "English",
-		TeacherData:   TeacherEntityToAssignedTeacher(teacher),
-		ClassIcon:     assignedClass.ClassIcon,
-		SchoolName:    teacher.Academy,
-		Grade:         studentEntity.Grade,
+		TeacherData: TeacherData{
+			Id:           teacher.ID,
+			FirstName:    teacher.FirstName,
+			LastName:     teacher.LastName,
+			ProfileImage: teacher.ProfileImage,
+		},
+		ClassIcon:  "https://cdn-icons-png.flaticon.com/512/3352/3352938.png",
+		SchoolName: teacher.Academy,
+		Grade:      studentEntity.Grade,
 	}
 
 	return c.Status(fiber.StatusOK).JSON(GetHomeResDto{
@@ -76,5 +72,4 @@ func FetchHomeData(c *fiber.Ctx) error {
 		DisplayMessage: "Data Fetched Successfully",
 		Data:           homeData,
 	})
-
 }
