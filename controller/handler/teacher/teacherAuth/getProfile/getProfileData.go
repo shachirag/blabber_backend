@@ -59,24 +59,16 @@ func FetchProfileData(c *fiber.Ctx) error {
 				DisplayMessage: "There's an issue while verifying OTP!",
 			})
 		}
-		assignedClass, err := teacher.FetchClassesForStudent(studentEntity.ID)
+		
+		teacher, err := teacher.GetTeacherById(studentEntity.TeacherId)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(verifyOtp.TeacherVerifyResModel{
 				Status:         false,
-				DevMessage:     "Error fetching assigned teacher: " + err.Error(),
+				DevMessage:     "Error fetching teacher: " + err.Error(),
 				DisplayMessage: "Error fetching teacher details",
 			})
 		}
-
-		teacher, err := teacher.GetTeacherById(assignedClass.TeacherID)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(verifyOtp.TeacherVerifyResModel{
-				Status:         false,
-				DevMessage:     "No Teacher found: " + err.Error(),
-				DisplayMessage: "No Teacher found",
-			})
-		}
-
+	
 		studentModel := commonModels.StudentEntityToModel(studentEntity)
 		if teacher != nil {
 			studentModel.AssignedTeacher = commonModels.TeacherEntityToAssignedTeacher(teacher)
