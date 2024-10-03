@@ -58,7 +58,7 @@ func AuthRouter(app *fiber.App) {
 	profile.Get("get-profile-data", profileData.FetchProfileData)
 	profile.Put("edit-profile", editProfile.EditProfile)
 	profile.Put("change-password", changepassword.ChangePassword)
-	profile.Get("change-password-valid", changepassword.ChangePasswordValidOrNot)
+	profile.Post("change-password-valid", changepassword.ChangePasswordValidOrNot)
 
 	//teacher
 	teacher := api.Group("/teacher")
