@@ -213,6 +213,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/profile/change-password-valid": {
+            "get": {
+                "description": "change customer Password for both student and teacher",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "common apis for student and teacher"
+                ],
+                "summary": "Change customer Password",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "Change password of customer",
+                        "name": "customer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/changepassword.ChangePasswordReqModel"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/changepassword.ChangePasswordValidResModel"
+                        }
+                    }
+                }
+            }
+        },
         "/api/profile/edit-profile": {
             "put": {
                 "description": "Update profile",
@@ -1106,9 +1147,6 @@ const docTemplate = `{
         "changepassword.ChangePasswordReqModel": {
             "type": "object",
             "properties": {
-                "confirmPassword": {
-                    "type": "string"
-                },
                 "currentPassword": {
                     "type": "string"
                 },
@@ -1128,6 +1166,23 @@ const docTemplate = `{
                 },
                 "displayMessage": {
                     "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "changepassword.ChangePasswordValidResModel": {
+            "type": "object",
+            "properties": {
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "passwordVeified": {
+                    "type": "boolean"
                 },
                 "status": {
                     "type": "boolean"

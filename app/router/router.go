@@ -21,14 +21,14 @@ import (
 	taskTopicListing "blabber/controller/handler/teacher/task/taskTopicsListing"
 	editTask "blabber/controller/handler/teacher/task/update"
 	vocabularies "blabber/controller/handler/teacher/task/vocabularies"
+	addimagepassword "blabber/controller/handler/teacher/teacherAuth/addImagePassword"
 	changepassword "blabber/controller/handler/teacher/teacherAuth/changePassword"
 	editProfile "blabber/controller/handler/teacher/teacherAuth/editProfile"
 	profileData "blabber/controller/handler/teacher/teacherAuth/getProfile"
 	teacherAuth "blabber/controller/handler/teacher/teacherAuth/login"
 	loginwithpassword "blabber/controller/handler/teacher/teacherAuth/loginWithPassword"
-	"blabber/controller/handler/teacher/teacherAuth/verifyOtp"
 	"blabber/controller/handler/teacher/teacherAuth/resendOtp"
-	"blabber/controller/handler/teacher/teacherAuth/addImagePassword"
+	"blabber/controller/handler/teacher/teacherAuth/verifyOtp"
 	"os"
 
 	"github.com/gofiber/fiber/v2"
@@ -58,6 +58,7 @@ func AuthRouter(app *fiber.App) {
 	profile.Get("get-profile-data", profileData.FetchProfileData)
 	profile.Put("edit-profile", editProfile.EditProfile)
 	profile.Put("change-password", changepassword.ChangePassword)
+	profile.Get("change-password-valid", changepassword.ChangePasswordValidOrNot)
 
 	//teacher
 	teacher := api.Group("/teacher")

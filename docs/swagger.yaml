@@ -48,8 +48,6 @@ definitions:
     type: object
   changepassword.ChangePasswordReqModel:
     properties:
-      confirmPassword:
-        type: string
       currentPassword:
         type: string
       newPassword:
@@ -63,6 +61,17 @@ definitions:
         type: string
       displayMessage:
         type: string
+      status:
+        type: boolean
+    type: object
+  changepassword.ChangePasswordValidResModel:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      passwordVeified:
+        type: boolean
       status:
         type: boolean
     type: object
@@ -801,6 +810,33 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/changepassword.ChangePasswordResModel'
+      summary: Change customer Password
+      tags:
+      - common apis for student and teacher
+  /api/profile/change-password-valid:
+    get:
+      consumes:
+      - application/json
+      description: change customer Password for both student and teacher
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: Change password of customer
+        in: body
+        name: customer
+        required: true
+        schema:
+          $ref: '#/definitions/changepassword.ChangePasswordReqModel'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/changepassword.ChangePasswordValidResModel'
       summary: Change customer Password
       tags:
       - common apis for student and teacher
