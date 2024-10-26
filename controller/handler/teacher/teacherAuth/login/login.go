@@ -1,7 +1,6 @@
 package teacherAuth
 
 import (
-	"blabber/dataAccess/repo/otp"
 	"blabber/dataAccess/repo/student"
 	"blabber/dataAccess/repo/teacher"
 	"blabber/utility"
