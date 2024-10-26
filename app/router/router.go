@@ -3,6 +3,8 @@ package router
 import (
 	middleware "blabber/app/router/middleware"
 	controller "blabber/controller"
+	ai "blabber/controller/handler/student/ai"
+	aiData "blabber/controller/handler/student/home"
 	completeTask "blabber/controller/handler/student/home/completeTask"
 	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
 	homeData "blabber/controller/handler/student/home/homeData"
@@ -48,6 +50,9 @@ func AuthRouter(app *fiber.App) {
 	api.Get("task-topics", taskTopicListing.GetTaskTopicsHandler)
 	api.Get("get-vocabularies", vocabularies.GetTaskTopicsHandler)
 	api.Get("get-classIcons", getClassIcons.GetClassIconsHandler)
+	api.Post("generate-text-speech", aiData.GenerateTextAndSpeech)
+	api.Post("text-to-speech", ai.GetTextToSpeech)
+	api.Post("generate-text", ai.GenerateText)
 
 	secret := os.Getenv("JWT_SECRET_KEY")
 	jwt := middleware.NewAuthMiddleware(secret)

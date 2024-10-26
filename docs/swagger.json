@@ -60,6 +60,40 @@
                 }
             }
         },
+        "/api/generate-text": {
+            "post": {
+                "description": "generate text",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "students"
+                ],
+                "summary": "generate text",
+                "parameters": [
+                    {
+                        "description": "generate text",
+                        "name": "student",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ai.GenerateTextReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ai.GetGeneratedTextResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/api/get-classIcons": {
             "get": {
                 "description": "Retrieve all class icons",
@@ -1031,6 +1065,40 @@
                 }
             }
         },
+        "/api/text-to-speech": {
+            "post": {
+                "description": "text to speech",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "students"
+                ],
+                "summary": "text to speech",
+                "parameters": [
+                    {
+                        "description": "text to speech",
+                        "name": "student",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ai.TextToSpeechReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ai.GetTextToSpeechResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/api/verifyOtp": {
             "post": {
                 "description": "Verify OTP for login",
@@ -1135,6 +1203,72 @@
                 },
                 "status": {
                     "type": "boolean"
+                }
+            }
+        },
+        "ai.GenerateTextReqDto": {
+            "type": "object",
+            "properties": {
+                "input": {
+                    "type": "string"
+                }
+            }
+        },
+        "ai.GetGeneratedTextRes": {
+            "type": "object",
+            "properties": {
+                "generatedText": {
+                    "type": "string"
+                }
+            }
+        },
+        "ai.GetGeneratedTextResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/ai.GetGeneratedTextRes"
+                },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "ai.GetTextToSpeechRes": {
+            "type": "object",
+            "properties": {
+                "textToSpeech": {
+                    "type": "string"
+                }
+            }
+        },
+        "ai.GetTextToSpeechResDto": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/ai.GetTextToSpeechRes"
+                },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "ai.TextToSpeechReqDto": {
+            "type": "object",
+            "properties": {
+                "text": {
+                    "type": "string"
                 }
             }
         },

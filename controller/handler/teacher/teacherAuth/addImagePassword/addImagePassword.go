@@ -51,7 +51,7 @@ func AddImagePassword(c *fiber.Ctx) error {
 	if len(profileFiles) == 0 {
 		return c.Status(fiber.StatusBadRequest).JSON(AddImagePassordResDto{
 			Status:         false,
-			DevMessage:     "Image is required: " + err.Error(),
+			DevMessage:     "Image is required",
 			DisplayMessage: "Image is required",
 		})
 	}

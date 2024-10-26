@@ -46,6 +46,48 @@ definitions:
       status:
         type: boolean
     type: object
+  ai.GenerateTextReqDto:
+    properties:
+      input:
+        type: string
+    type: object
+  ai.GetGeneratedTextRes:
+    properties:
+      generatedText:
+        type: string
+    type: object
+  ai.GetGeneratedTextResDto:
+    properties:
+      data:
+        $ref: '#/definitions/ai.GetGeneratedTextRes'
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  ai.GetTextToSpeechRes:
+    properties:
+      textToSpeech:
+        type: string
+    type: object
+  ai.GetTextToSpeechResDto:
+    properties:
+      data:
+        $ref: '#/definitions/ai.GetTextToSpeechRes'
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  ai.TextToSpeechReqDto:
+    properties:
+      text:
+        type: string
+    type: object
   changepassword.ChangePasswordReqModel:
     properties:
       currentPassword:
@@ -717,6 +759,28 @@ paths:
       summary: Update profile
       tags:
       - common apis for student and teacher
+  /api/generate-text:
+    post:
+      consumes:
+      - application/json
+      description: generate text
+      parameters:
+      - description: generate text
+        in: body
+        name: student
+        required: true
+        schema:
+          $ref: '#/definitions/ai.GenerateTextReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ai.GetGeneratedTextResDto'
+      summary: generate text
+      tags:
+      - students
   /api/get-classIcons:
     get:
       consumes:
@@ -1356,6 +1420,28 @@ paths:
       summary: Update task
       tags:
       - teacher
+  /api/text-to-speech:
+    post:
+      consumes:
+      - application/json
+      description: text to speech
+      parameters:
+      - description: text to speech
+        in: body
+        name: student
+        required: true
+        schema:
+          $ref: '#/definitions/ai.TextToSpeechReqDto'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ai.GetTextToSpeechResDto'
+      summary: text to speech
+      tags:
+      - students
   /api/verifyOtp:
     post:
       consumes:
