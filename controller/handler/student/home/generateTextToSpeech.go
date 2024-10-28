@@ -111,7 +111,6 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 				return
 			}
 
-			// Open the audio file
 			audioFile, err := os.Open(audioFilePath)
 			if err != nil {
 				audioChan <- struct {
@@ -121,7 +120,7 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 				}{index, "", err}
 				return
 			}
-			defer audioFile.Close() // Ensure the file is closed after upload
+			defer audioFile.Close()
 
 			// Upload to S3
 			if _, err := utility.UploadToS3(fmt.Sprintf("audio/audio_%d.mp3", index), audioFile); err != nil {
@@ -147,24 +146,33 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		close(audioChan)
 	}()
 
-	// Collect results from the audio channel for the remaining parts
-	go func() {
-		for result := range audioChan {
-			if result.err != nil {
-				fmt.Println("Error generating audio for index:", result.index, result.err)
-				continue
-			}
-			audioURLs[result.index] = result.audioURL
-		}
-	}()
-
-	// Collect the base64 result for the first audio part
+	// Collect results from the audio channel
 	var firstAudioURL string
-	result := <-audioChan // Wait for the first audio result
-	if result.err == nil {
-		firstAudioURL = result.audioURL
-	} else {
-		fmt.Println("Error generating audio for the first part:", result.err)
+	var hasError bool
+
+	for result := range audioChan {
+		if result.index == 0 {
+			// Collect the first audio result
+			if result.err != nil {
+				hasError = true
+				fmt.Println("Error generating audio for the first part:", result.err)
+			} else {
+				firstAudioURL = result.audioURL
+			}
+		} else {
+			if result.err == nil {
+				audioURLs[result.index] = result.audioURL
+			}
+		}
+	}
+
+	// Check if any error occurred while generating audio
+	if hasError {
+		return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
+			Status:         false,
+			DevMessage:     "One or more audio generations failed!",
+			DisplayMessage: "Some audio generations failed!",
+		})
 	}
 
 	// Prepare the response
@@ -173,12 +181,13 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		DevMessage:     "Text-to-Speech generation started successfully!",
 		DisplayMessage: "Text-to-Speech generation is in progress!",
 		GeneratedText:  generatedText,
-		Data:           append([]string{firstAudioURL}, audioURLs[1:]...), // Include the base64 audio for the first part
+		Data:           append([]string{firstAudioURL}, audioURLs[1:]...),
 	}
 	c.Status(fiber.StatusOK).JSON(response)
 
 	return nil
 }
+
 
 func splitTextByPunctuation(text string) []string {
 	return strings.FieldsFunc(text, func(r rune) bool {
@@ -261,7 +270,7 @@ func (tts *TextToSpeech) Speak(text string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("failed to marshal request: %v", err)
 	}
-	fmt.Printf("Requesting speech generation for text: %s\n", text)
+	// fmt.Printf("Requesting speech generation for text: %s\n", text)
 	req, err := http.NewRequest("POST", "https://api.openai.com/v1/audio/speech", bytes.NewBuffer(requestBody))
 	if err != nil {
 		return "", fmt.Errorf("failed to create request: %v", err)
