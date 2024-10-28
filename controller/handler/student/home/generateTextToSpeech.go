@@ -52,6 +52,9 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		}
 	}
 
+	abc, _ := json.Marshal(splitText)
+	fmt.Println(string(abc))
+
 	tts, err := NewTextToSpeech()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
@@ -113,6 +116,7 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		Status:         true,
 		DevMessage:     "Text-to-Speech generation in progress",
 		DisplayMessage: "Text-to-Speech generation started successfully!",
+		GeneratedText:  generatedText,
 		Data:           audioURLs,
 	}
 	c.Status(fiber.StatusOK).JSON(response)
@@ -149,11 +153,9 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 }
 
 func splitTextByPunctuation(text string) []string {
-	delimiters := []string{".", "?", "!"}
-	for _, delimiter := range delimiters {
-		text = strings.ReplaceAll(text, delimiter, delimiter+"|")
-	}
-	return strings.Split(text, "|")
+	return strings.FieldsFunc(text, func(r rune) bool {
+		return r == '.' || r == '?' || r == '!'
+	})
 }
 
 func Generate(input string) (string, error) {
@@ -279,6 +281,7 @@ type GetTextToSpeechResDto struct {
 	Status         bool     `json:"status"`         // Status of the operation.
 	DevMessage     string   `json:"devMessage"`     // Developer-specific message.
 	DisplayMessage string   `json:"displayMessage"` // Display message for the user.
+	GeneratedText  string   `json:"generatedText"`  // Display message for the user.
 	Data           []string `json:"data"`           // Data object that includes TTS details.
 }
 
