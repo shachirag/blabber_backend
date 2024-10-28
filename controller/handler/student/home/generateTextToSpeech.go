@@ -16,14 +16,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// @Summary generate text and convert to speech
-// @Description generate text and convert to speech
-// @Tags students
-// @Accept json
-// @Param student body GenerateTextAndSpeechReqDto true "generate text and convert to speech"
-// @Produce json
-// @Success 200 {object} GetTextToSpeechResDto
-// @Router /api/generate-text-and-speech [post]
+// GenerateTextAndSpeech generates text and converts it to speech.
 func GenerateTextAndSpeech(c *fiber.Ctx) error {
 	var data TextToSpeechReqDto
 
@@ -52,9 +45,6 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		}
 	}
 
-	abc, _ := json.Marshal(splitText)
-	fmt.Println(string(abc))
-
 	tts, err := NewTextToSpeech()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
@@ -64,90 +54,128 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		})
 	}
 
-	// errors := make([]error, len(nonEmptyTextParts))
-	// wg.Add(1)
-	// go func(index int, text string) {
-	// 	defer wg.Done()
-	// 	audioFilePath, err := tts.Speak(text)
-	// 	if err != nil {
-	// 		errors[index] = err
-	// 		return
-	// 	}
-	// 	audioBytes, err := os.ReadFile(audioFilePath)
-	// 	if err != nil {
-	// 		errors[index] = err
-	// 		return
-	// 	}
-	// 	audioURLs[index] = base64.StdEncoding.EncodeToString(audioBytes)
-	// }(0, nonEmptyTextParts[0])
-
-	// for _, err := range errors {
-	// 	if err != nil {
-	// 		fmt.Println("Error generating audio:", err)
-	// 	}
-	// }
-
 	audioURLs := make([]string, len(nonEmptyTextParts))
-	audioFilePath, err := tts.Speak(nonEmptyTextParts[0])
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
-			Status:         false,
-			DevMessage:     "Error generating audio for first text part: " + err.Error(),
-			DisplayMessage: "Audio generation failed!",
-		})
-	}
-
-	audioBytes, err := os.ReadFile(audioFilePath)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
-			Status:         false,
-			DevMessage:     "Error reading audio file: " + err.Error(),
-			DisplayMessage: "Audio generation failed!",
-		})
-	}
-	audioURLs[0] = base64.StdEncoding.EncodeToString(audioBytes)
-
-	for i := 1; i < len(nonEmptyTextParts); i++ {
-		fileName := fmt.Sprintf("audio/audio_%d.mp3", i)
-		audioURLs[i] = fmt.Sprintf("%s/%s", os.Getenv("S3_BUCKET_URL"), fileName)
-	}
-
-	response := GetTextToSpeechResDto{
-		Status:         true,
-		DevMessage:     "Text-to-Speech generation in progress",
-		DisplayMessage: "Text-to-Speech generation started successfully!",
-		GeneratedText:  generatedText,
-		Data:           audioURLs,
-	}
-	c.Status(fiber.StatusOK).JSON(response)
-
 	var wg sync.WaitGroup
+	audioChan := make(chan struct {
+		index    int
+		audioURL string
+		err      error
+	}, len(nonEmptyTextParts))
+
+	// Predefine the S3 URLs for audio files
+	for i := range nonEmptyTextParts {
+		audioURLs[i] = fmt.Sprintf("%s/audio/audio_%d.mp3", os.Getenv("S3_BUCKET_URL"), i)
+	}
+
+	// Generate audio for the first text part (0th index)
+	wg.Add(1)
+	go func(index int) {
+		defer wg.Done()
+		audioFilePath, err := tts.Speak(nonEmptyTextParts[index])
+		if err != nil {
+			audioChan <- struct {
+				index    int
+				audioURL string
+				err      error
+			}{index, "", err}
+			return
+		}
+		audioBytes, err := os.ReadFile(audioFilePath)
+		if err != nil {
+			audioChan <- struct {
+				index    int
+				audioURL string
+				err      error
+			}{index, "", err}
+			return
+		}
+		audioChan <- struct {
+			index    int
+			audioURL string
+			err      error
+		}{index, base64.StdEncoding.EncodeToString(audioBytes), nil}
+	}(0)
+
+	// Generate audio for the remaining text parts concurrently
 	for i := 1; i < len(nonEmptyTextParts); i++ {
 		wg.Add(1)
 		go func(index int, text string) {
 			defer wg.Done()
 			audioFilePath, err := tts.Speak(text)
 			if err != nil {
-				fmt.Println("Error generating audio for index:", index, err)
+				audioChan <- struct {
+					index    int
+					audioURL string
+					err      error
+				}{index, "", err}
 				return
 			}
-			fileName := fmt.Sprintf("audio_%d.mp3", index)
-			s3Path := fmt.Sprintf("audio/%s", fileName)
 
-			file, err := os.Open(audioFilePath)
+			// Open the audio file
+			audioFile, err := os.Open(audioFilePath)
 			if err != nil {
-				fmt.Println("Error opening audio file for index:", index, err)
+				audioChan <- struct {
+					index    int
+					audioURL string
+					err      error
+				}{index, "", err}
 				return
 			}
-			defer file.Close()
+			defer audioFile.Close() // Ensure the file is closed after upload
 
-			if _, err := utility.UploadToS3(s3Path, file); err != nil {
-				fmt.Println("Error uploading audio to S3 for index:", index, err)
+			// Upload to S3
+			if _, err := utility.UploadToS3(fmt.Sprintf("audio/audio_%d.mp3", index), audioFile); err != nil {
+				audioChan <- struct {
+					index    int
+					audioURL string
+					err      error
+				}{index, "", err}
+				return
 			}
+
+			audioChan <- struct {
+				index    int
+				audioURL string
+				err      error
+			}{index, audioURLs[index], nil}
 		}(i, nonEmptyTextParts[i])
 	}
 
-	wg.Wait()
+	// Close the audio channel when all goroutines finish
+	go func() {
+		wg.Wait()
+		close(audioChan)
+	}()
+
+	// Collect results from the audio channel for the remaining parts
+	go func() {
+		for result := range audioChan {
+			if result.err != nil {
+				fmt.Println("Error generating audio for index:", result.index, result.err)
+				continue
+			}
+			audioURLs[result.index] = result.audioURL
+		}
+	}()
+
+	// Collect the base64 result for the first audio part
+	var firstAudioURL string
+	result := <-audioChan // Wait for the first audio result
+	if result.err == nil {
+		firstAudioURL = result.audioURL
+	} else {
+		fmt.Println("Error generating audio for the first part:", result.err)
+	}
+
+	// Prepare the response
+	response := GetTextToSpeechResDto{
+		Status:         true,
+		DevMessage:     "Text-to-Speech generation started successfully!",
+		DisplayMessage: "Text-to-Speech generation is in progress!",
+		GeneratedText:  generatedText,
+		Data:           append([]string{firstAudioURL}, audioURLs[1:]...), // Include the base64 audio for the first part
+	}
+	c.Status(fiber.StatusOK).JSON(response)
 
 	return nil
 }
