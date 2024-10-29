@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -188,7 +189,6 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 	return nil
 }
 
-
 func splitTextByPunctuation(text string) []string {
 	return strings.FieldsFunc(text, func(r rune) bool {
 		return r == '.' || r == '?' || r == '!'
@@ -219,7 +219,9 @@ func Generate(input string) (string, error) {
 	req.Header.Set("Authorization", "Bearer "+os.Getenv("OPENAI_API_KEY"))
 	req.Header.Set("Content-Type", "application/json")
 
-	client := &http.Client{}
+	client := &http.Client{
+		Timeout: 15 * time.Second,
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("failed to send request: %v", err)
@@ -231,17 +233,23 @@ func Generate(input string) (string, error) {
 		return "", fmt.Errorf("failed to read response: %v", err)
 	}
 
+	fmt.Println("API Response:", string(body)) 
+
 	var openAIResponse OpenAIResponse
 	err = json.Unmarshal(body, &openAIResponse)
 	if err != nil {
 		return "", fmt.Errorf("failed to unmarshal response: %v", err)
 	}
 
-	if len(openAIResponse.Choices) > 0 {
-		return openAIResponse.Choices[0].Message.Content, nil
+	// if len(openAIResponse.Choices) > 0 {
+	// 	return openAIResponse.Choices[0].Message.Content, nil
+	// }
+
+	if len(openAIResponse.Choices) == 0 {
+		return "", fmt.Errorf("OpenAI did not return a response")
 	}
 
-	return "", fmt.Errorf("no response from OpenAI")
+	return openAIResponse.Choices[0].Message.Content, nil
 }
 
 func NewTextToSpeech() (*TextToSpeech, error) {
@@ -279,7 +287,10 @@ func (tts *TextToSpeech) Speak(text string) (string, error) {
 	req.Header.Set("Authorization", "Bearer "+os.Getenv("OPENAI_API_KEY"))
 	req.Header.Set("Content-Type", "application/json")
 
-	client := &http.Client{}
+	client := &http.Client{
+		Timeout: 15 * time.Second,
+	}
+
 	resp, err := client.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("failed to send request: %v", err)
@@ -289,7 +300,7 @@ func (tts *TextToSpeech) Speak(text string) (string, error) {
 	if resp.StatusCode != http.StatusOK {
 		bodyBytes, err := io.ReadAll(resp.Body)
 		if err != nil {
-			return "", fmt.Errorf("received non-200 response: %v, failed to read body: %v", resp.Status, err)
+			return "", fmt.Errorf("received non-200 response: %v, body: %s", resp.Status, string(bodyBytes))
 		}
 
 		defer resp.Body.Close()
