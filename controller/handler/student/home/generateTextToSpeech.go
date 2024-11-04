@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -72,16 +71,7 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 	wg.Add(1)
 	go func(index int) {
 		defer wg.Done()
-		audioFilePath, err := tts.Speak(nonEmptyTextParts[index])
-		if err != nil {
-			audioChan <- struct {
-				index    int
-				audioURL string
-				err      error
-			}{index, "", err}
-			return
-		}
-		audioBytes, err := os.ReadFile(audioFilePath)
+		audioBytes, err := tts.Speak(nonEmptyTextParts[index])
 		if err != nil {
 			audioChan <- struct {
 				index    int
@@ -102,7 +92,7 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 		wg.Add(1)
 		go func(index int, text string) {
 			defer wg.Done()
-			audioFilePath, err := tts.Speak(text)
+			audioBytes, err := tts.Speak(text)
 			if err != nil {
 				audioChan <- struct {
 					index    int
@@ -112,19 +102,10 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 				return
 			}
 
-			audioFile, err := os.Open(audioFilePath)
-			if err != nil {
-				audioChan <- struct {
-					index    int
-					audioURL string
-					err      error
-				}{index, "", err}
-				return
-			}
-			defer audioFile.Close()
+			byteReader := &ByteReader{Reader: bytes.NewReader(audioBytes)}
 
 			// Upload to S3
-			if _, err := utility.UploadToS3(fmt.Sprintf("audio/audio_%d.mp3", index), audioFile); err != nil {
+			if _, err := utility.UploadToS3(fmt.Sprintf("audio/audio_%d.mp3", index), byteReader); err != nil {
 				audioChan <- struct {
 					index    int
 					audioURL string
@@ -156,7 +137,7 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 			// Collect the first audio result
 			if result.err != nil {
 				hasError = true
-				fmt.Println("Error generating audio for the first part:", result.err)
+				// fmt.Println("Error generating audio for the first part:", result.err)
 			} else {
 				firstAudioURL = result.audioURL
 			}
@@ -186,6 +167,16 @@ func GenerateTextAndSpeech(c *fiber.Ctx) error {
 	}
 	c.Status(fiber.StatusOK).JSON(response)
 
+	return nil
+}
+
+type ByteReader struct {
+	*bytes.Reader
+}
+
+// Close is a no-op method to satisfy the multipart.File interface.
+func (b *ByteReader) Close() error {
+	// No resources to close for a bytes.Reader
 	return nil
 }
 
@@ -233,7 +224,7 @@ func Generate(input string) (string, error) {
 		return "", fmt.Errorf("failed to read response: %v", err)
 	}
 
-	fmt.Println("API Response:", string(body)) 
+	fmt.Println("API Response:", string(body))
 
 	var openAIResponse OpenAIResponse
 	err = json.Unmarshal(body, &openAIResponse)
@@ -253,22 +244,10 @@ func Generate(input string) (string, error) {
 }
 
 func NewTextToSpeech() (*TextToSpeech, error) {
-	speakingDir := filepath.Join(".", "speaking_dir")
-
-	if _, err := os.Stat(speakingDir); os.IsNotExist(err) {
-		err := os.Mkdir(speakingDir, os.ModePerm)
-		if err != nil {
-			return nil, fmt.Errorf("failed to create directory: %v", err)
-		}
-	}
-
-	return &TextToSpeech{
-		SpeakingDir: speakingDir,
-		Counter:     0,
-	}, nil
+	return &TextToSpeech{}, nil
 }
 
-func (tts *TextToSpeech) Speak(text string) (string, error) {
+func (tts *TextToSpeech) Speak(text string) ([]byte, error) {
 
 	requestBody, err := json.Marshal(OpenAIRequestInTTS{
 		Model: "tts-1",
@@ -276,12 +255,12 @@ func (tts *TextToSpeech) Speak(text string) (string, error) {
 		Input: text,
 	})
 	if err != nil {
-		return "", fmt.Errorf("failed to marshal request: %v", err)
+		return nil, fmt.Errorf("failed to marshal request: %v", err)
 	}
 	// fmt.Printf("Requesting speech generation for text: %s\n", text)
 	req, err := http.NewRequest("POST", "https://api.openai.com/v1/audio/speech", bytes.NewBuffer(requestBody))
 	if err != nil {
-		return "", fmt.Errorf("failed to create request: %v", err)
+		return nil, fmt.Errorf("failed to create request: %v", err)
 	}
 
 	req.Header.Set("Authorization", "Bearer "+os.Getenv("OPENAI_API_KEY"))
@@ -293,36 +272,25 @@ func (tts *TextToSpeech) Speak(text string) (string, error) {
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("failed to send request: %v", err)
+		return nil, fmt.Errorf("failed to send request: %v", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		bodyBytes, err := io.ReadAll(resp.Body)
 		if err != nil {
-			return "", fmt.Errorf("received non-200 response: %v, body: %s", resp.Status, string(bodyBytes))
+			return nil, fmt.Errorf("received non-200 response: %v, body: %s", resp.Status, string(bodyBytes))
 		}
 
-		defer resp.Body.Close()
-		return "", fmt.Errorf("received non-200 response: %v body:%s", resp.Status, string(bodyBytes))
+		return nil, fmt.Errorf("received non-200 response: %v body:%s", resp.Status, string(bodyBytes))
 	}
 
-	audioFilePath := filepath.Join(tts.SpeakingDir, fmt.Sprintf("output_%d.mp3", tts.Counter))
-
-	file, err := os.Create(audioFilePath)
+	audioBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", fmt.Errorf("failed to create file: %v", err)
-	}
-	defer file.Close()
-
-	_, err = io.Copy(file, resp.Body)
-	if err != nil {
-		return "", fmt.Errorf("failed to save audio file: %v", err)
+		return nil, fmt.Errorf("failed to read audio response: %v", err)
 	}
 
-	tts.Counter++
-
-	return audioFilePath, nil
+	return audioBytes, nil
 }
 
 type GetTextToSpeechResDto struct {
