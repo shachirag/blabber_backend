@@ -3,6 +3,7 @@ package completeTask
 import (
 	middleware "blabber/app/router/middleware"
 	"blabber/dataAccess/dataSource"
+	taskEntity "blabber/dataAccess/entity/taskEntity"
 	"blabber/dataAccess/repo/streak"
 	"blabber/dataAccess/repo/task"
 	"context"
@@ -28,10 +29,10 @@ import (
 // @Router /api/student/complete-task [put]
 func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 	studentData := middleware.GetCustomerMiddlewareData(c)
-
 	taskId := c.Query("taskId", "")
+
 	if taskId == "" {
-		return c.Status(fiber.StatusNotFound).JSON(CompleteTaskResDto{
+		return c.Status(fiber.StatusBadRequest).JSON(CompleteTaskResDto{
 			Status:         false,
 			DevMessage:     "Task Id is mandatory",
 			DisplayMessage: "Task Id is mandatory",
@@ -42,69 +43,64 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(CompleteTaskResDto{
 			Status:         false,
-			DevMessage:     "Failed to convert taskId",
-			DisplayMessage: "Failed to convert taskId",
+			DevMessage:     "Invalid Task ID format",
+			DisplayMessage: "Invalid Task ID",
 		})
 	}
 
 	filter := bson.M{
 		"_id": taskObjID,
 		"students": bson.M{
-			"$elemMatch": bson.M{
-				"id": studentData.CustomerId,
-			},
+			"$elemMatch": bson.M{"id": studentData.CustomerId},
 		},
-	}
-
-	taskEntity, err := task.GetTaskById(taskObjID)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(CompleteTaskResDto{
-			Status:         false,
-			DevMessage:     "No task found: " + err.Error(),
-			DisplayMessage: "No task found",
-		})
-	}
-
-	update := bson.M{
-		"$set": bson.M{
-			"students.$[elem].status":               "completed",
-			"students.$[elem].completedAt":          time.Now().UTC(),
-			"students.$[elem].taskDetail.taskTopic": taskEntity.TaskTopic,
-			"students.$[elem].taskDetail.taskIcon":  taskEntity.TaskIcon,
-			"students.$[elem].taskDetail.dueDate":   taskEntity.DueDate,
-			"students.$[elem].taskDetail.duration":  taskEntity.Duration,
-			"students.$[elem].taskDetail.name":      taskEntity.Name,
-			"students.$[elem].taskDetail.vocab":     taskEntity.Vocab,
-		},
-	}
-
-	arrayFilters := []bson.M{
-		{"elem.id": studentData.CustomerId},
 	}
 
 	session, err := dataSource.GetMongoClient().StartSession()
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(CompleteTaskResDto{
 			Status:         false,
-			DevMessage:     "Failed to start session",
-			DisplayMessage: "Failed to start session",
+			DevMessage:     "Failed to start database session",
+			DisplayMessage: "Server error",
 		})
 	}
 	defer session.EndSession(context.Background())
 
-	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-		err = task.UpdateTaskInDBWithFilters(sessCtx, filter, update, arrayFilters)
-		if err != nil {
-			return nil, fmt.Errorf("failed to update task: %w", err)
-		}
-
+	_, err = session.WithTransaction(context.Background(), func(sessCtx mongo.SessionContext) (interface{}, error) {
+		// Retrieve task data
 		taskData, err := task.GetTaskById(taskObjID)
 		if err != nil {
-			return nil, fmt.Errorf("failed to retrieve task: %w", err)
+			return nil, fmt.Errorf("task not found: %w", err)
+		}
+
+		// Update task status for the student
+		update := bson.M{
+			"$set": bson.M{
+				"students.$[elem].status":      "completed",
+				"students.$[elem].completedAt": time.Now().UTC(),
+				"students.$[elem].taskDetail": bson.M{
+					"taskTopic": taskData.TaskTopic,
+					"taskIcon":  taskData.TaskIcon,
+					"dueDate":   taskData.DueDate,
+					"duration":  taskData.Duration,
+					"name":      taskData.Name,
+					"vocab":     taskData.Vocab,
+				},
+			},
+		}
+		arrayFilters := []bson.M{{"elem.id": studentData.CustomerId}}
+		if err := task.UpdateTaskInDBWithFilters(sessCtx, filter, update, arrayFilters); err != nil {
+			return nil, fmt.Errorf("failed to update task for student: %w", err)
+		}
+
+		// Check if all students have completed the task
+		taskColl := dataSource.GetCollection("task")
+		var taskNewData taskEntity.Task
+		if err := taskColl.FindOne(sessCtx, bson.M{"_id": taskObjID}).Decode(&taskNewData); err != nil {
+			return nil, fmt.Errorf("failed to fetch task data: %w", err)
 		}
 
 		allCompleted := true
-		for _, student := range taskData.Students {
+		for _, student := range taskNewData.Students {
 			if student.Status != "completed" {
 				allCompleted = false
 				break
@@ -112,59 +108,40 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 		}
 
 		if allCompleted {
-			err = task.UpdateTaskInDB(sessCtx, bson.M{"_id": taskObjID}, bson.M{
-				"$set": bson.M{
-					"taskStatus": "ended",
-					"updatedAt":  time.Now().UTC(),
-				},
-			})
-			if err != nil {
-				return nil, fmt.Errorf("failed to update task status to ended: %w", err)
+			if err := task.UpdateTaskInDB(sessCtx, bson.M{"_id": taskObjID}, bson.M{
+				"$set": bson.M{"taskStatus": "ended", "updatedAt": time.Now().UTC()},
+			}); err != nil {
+				return nil, fmt.Errorf("failed to end task: %w", err)
 			}
 		}
 
-		streakFilter := bson.M{
-			"studentId": studentData.CustomerId,
-		}
-
+		// Update streak information
 		streakData, err := streak.GetStreakById(sessCtx, studentData.CustomerId)
 		if err != nil {
 			return nil, fmt.Errorf("failed to retrieve streak data: %w", err)
 		}
 
-		currentTime := time.Now().UTC()
-		currentStreak := streakData.CurrentStreak
-		bestStreak := streakData.BestStreak
-
-		timeSinceLastTask := currentTime.Sub(streakData.UpdatedAt)
-
-		if timeSinceLastTask > 24*time.Hour {
+		currentStreak, bestStreak := streakData.CurrentStreak, streakData.BestStreak
+		if time.Since(streakData.UpdatedAt) > 24*time.Hour {
 			currentStreak = 0
 		}
-
-		currentStreak += 1
-
+		currentStreak++
 		if currentStreak > bestStreak {
 			bestStreak = currentStreak
 		}
 
-		streakUpdate := bson.M{
-			"$set": bson.M{
-				"currentStreak": currentStreak,
-				"bestStreak":    bestStreak,
-				"updatedAt":     currentTime,
-			},
-		}
-
-		err = streak.UpdateStreakInDB(sessCtx, streakFilter, streakUpdate)
-		if err != nil {
+		streakUpdate := bson.M{"$set": bson.M{
+			"currentStreak": currentStreak,
+			"bestStreak":    bestStreak,
+			"updatedAt":     time.Now().UTC(),
+		}}
+		if err := streak.UpdateStreakInDB(sessCtx, bson.M{"studentId": studentData.CustomerId}, streakUpdate); err != nil {
 			return nil, fmt.Errorf("failed to update streak: %w", err)
 		}
 
 		return nil, nil
-	}
+	})
 
-	_, err = session.WithTransaction(context.Background(), callback)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(CompleteTaskResDto{
 			Status:         false,
@@ -175,7 +152,7 @@ func UpdateStudentTaskStatus(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(CompleteTaskResDto{
 		Status:         true,
-		DevMessage:     "Status Updated Successfully",
-		DisplayMessage: "Status Updated Successfully",
+		DevMessage:     "Task status updated successfully",
+		DisplayMessage: "Task status updated successfully",
 	})
 }
