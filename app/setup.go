@@ -5,7 +5,6 @@ import (
 	"blabber/app/router"
 	"blabber/dataAccess/dataSource"
 	"errors"
-	"fmt"
 
 	"os"
 
@@ -54,7 +53,6 @@ func SetupAndRunApp() error {
 
 	addr := os.Getenv("ADDR")
 	if addr == "" {
-		fmt.Println("ADDR variable ")
 		addr = ":5500"
 	}
 

@@ -37,7 +37,7 @@ func SendSmsTWilio(phone string) error {
 
 	resp, err := client.VerifyV2.CreateVerification(serviceID, params)
 	if err != nil {
-		fmt.Println("Error sending SMS:", err)
+		// fmt.Println("Error sending SMS:", err)
 		return err
 	}
 
@@ -51,33 +51,32 @@ func SendSmsTWilio(phone string) error {
 }
 
 func VerifyOtpTwilio(otp string, phone string) (string, error) {
-    serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")
-    if !hasServiceId || StringIsEmpty(serviceID) {
-        return "", errors.New("set Twilio_service_ID environment variable")
-    }
+	serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")
+	if !hasServiceId || StringIsEmpty(serviceID) {
+		return "", errors.New("set Twilio_service_ID environment variable")
+	}
 
-    client := twilio.NewRestClient()
+	client := twilio.NewRestClient()
 
-    params := &verify.CreateVerificationCheckParams{}
-    params.SetTo(phone)
-    params.SetCode(otp)
+	params := &verify.CreateVerificationCheckParams{}
+	params.SetTo(phone)
+	params.SetCode(otp)
 
-    resp, err := client.VerifyV2.CreateVerificationCheck(serviceID, params)
-    if err != nil {
-        return "", errors.New("OTP mismatch, please try again: " + err.Error())
-    }
+	resp, err := client.VerifyV2.CreateVerificationCheck(serviceID, params)
+	if err != nil {
+		return "", errors.New("OTP mismatch, please try again: " + err.Error())
+	}
 
-    if resp == nil {
-        return "", errors.New("received a nil response from Twilio")
-    }
+	if resp == nil {
+		return "", errors.New("received a nil response from Twilio")
+	}
 
-    if resp.Status != nil && *resp.Status == "approved" {
-        return *resp.Status, nil
-    }
+	if resp.Status != nil && *resp.Status == "approved" {
+		return *resp.Status, nil
+	}
 
-    return "", errors.New("OTP verification failed, status: " + *resp.Status)
+	return "", errors.New("OTP verification failed, status: " + *resp.Status)
 }
-
 
 // func SendTwilioMessage(phone string, date string, time string, businessName string) (string, error) {
 // 	serviceID, hasServiceId := os.LookupEnv("Twilio_service_ID")

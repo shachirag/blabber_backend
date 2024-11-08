@@ -224,7 +224,7 @@ func Generate(input string) (string, error) {
 		return "", fmt.Errorf("failed to read response: %v", err)
 	}
 
-	fmt.Println("API Response:", string(body))
+	// fmt.Println("API Response:", string(body))
 
 	var openAIResponse OpenAIResponse
 	err = json.Unmarshal(body, &openAIResponse)
