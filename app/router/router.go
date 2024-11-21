@@ -50,6 +50,7 @@ func AuthRouter(app *fiber.App) {
 	api.Get("get-vocabularies", vocabularies.GetTaskTopicsHandler)
 	api.Get("get-classIcons", getClassIcons.GetClassIconsHandler)
 	api.Post("generate-text-speech", aiData.GenerateTextAndSpeech)
+	api.Post("new-generate-text-speech", completeTask.GenerateTextAndSpeech)
 	// api.Post("text-to-speech", ai.GetTextToSpeech)
 	// api.Post("generate-text", ai.GenerateText)
 	// api.Post("generate-single-text", tasks.GenerateTextAndSpeech)
@@ -90,4 +91,5 @@ func AuthRouter(app *fiber.App) {
 	student.Get("get-upcomming-tasks-dates", getCalenderData.GetUpcommingTasksDates)
 	student.Get("get-home-data", homeData.FetchHomeData)
 	student.Put("complete-task", completeTask.UpdateStudentTaskStatus)
+
 }
