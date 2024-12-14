@@ -382,6 +382,35 @@ definitions:
       totalStudents:
         type: integer
     type: object
+  getallvocabs.GetVocabsResModel:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/getallvocabs.VocabsData'
+        type: array
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
+  getallvocabs.Vocabs:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
+  getallvocabs.VocabsData:
+    properties:
+      topic:
+        type: string
+      vocabs:
+        items:
+          $ref: '#/definitions/getallvocabs.Vocabs'
+        type: array
+    type: object
   homeData.GetHomeRes:
     properties:
       bestStreak:
@@ -1319,6 +1348,27 @@ paths:
           schema:
             $ref: '#/definitions/getTeacherDetailsByIdHandler.GetTeacherDetailsByIdRes'
       summary: home page
+      tags:
+      - teacher
+  /api/teacher/get-vocabs:
+    get:
+      consumes:
+      - application/json
+      description: Fetch vocabs
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/getallvocabs.GetVocabsResModel'
+      summary: Fetch vocabs
       tags:
       - teacher
   /api/teacher/task-detail:

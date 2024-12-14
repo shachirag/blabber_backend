@@ -15,6 +15,13 @@ type GetTasksRes struct {
 	Data           []GetTaskRes `json:"data"`
 }
 
+type AddVocabsInDatabaseRes struct {
+	Status         bool         `json:"status"`
+	DevMessage     string       `json:"devMessage"`
+	DisplayMessage string       `json:"displayMessage"`
+}
+
+
 // type TasksPaginationResponse struct {
 // 	Total       int          `json:"total"`
 // 	PerPage     int          `json:"perPage"`

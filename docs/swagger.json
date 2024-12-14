@@ -915,6 +915,38 @@
                 }
             }
         },
+        "/api/teacher/get-vocabs": {
+            "get": {
+                "description": "Fetch vocabs",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "Fetch vocabs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/getallvocabs.GetVocabsResModel"
+                        }
+                    }
+                }
+            }
+        },
         "/api/teacher/task-detail": {
             "get": {
                 "description": "Fetch task detail",
@@ -1722,6 +1754,51 @@
                 },
                 "totalStudents": {
                     "type": "integer"
+                }
+            }
+        },
+        "getallvocabs.GetVocabsResModel": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/getallvocabs.VocabsData"
+                    }
+                },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "getallvocabs.Vocabs": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "getallvocabs.VocabsData": {
+            "type": "object",
+            "properties": {
+                "topic": {
+                    "type": "string"
+                },
+                "vocabs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/getallvocabs.Vocabs"
+                    }
                 }
             }
         },
