@@ -83,6 +83,28 @@ definitions:
       status:
         type: boolean
     type: object
+  ai.InitMessageReqDto:
+    properties:
+      message:
+        type: string
+      passesSeconds:
+        type: integer
+      task_id:
+        type: string
+      type:
+        type: string
+    type: object
+  ai.InitMessageResDto:
+    properties:
+      data:
+        type: string
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
   ai.TextToSpeechReqDto:
     properties:
       text:
