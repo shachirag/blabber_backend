@@ -61,7 +61,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 			})
 		}
 
-		initURL := fmt.Sprintf("https://ewpi23inab.us-east-1.awsapprunner.com/init/%s?topic_name=%s", studentData.CustomerId, taskEntity.TaskTopic)
+		initURL := fmt.Sprintf("https://r223brnpeg.ap-south-1.awsapprunner.com/init/%s?topic_name=%s", studentData.CustomerId, taskEntity.TaskTopic)
 		initPayload := taskEntity.Vocab
 
 		initBody, err := json.Marshal(initPayload)
@@ -168,7 +168,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 			passedSeconds = *data.PassesSeconds
 		}
 
-		generateURL := fmt.Sprintf("https://ewpi23inab.us-east-1.awsapprunner.com/generate_response/%s?message=%s&timestamp=%d",
+		generateURL := fmt.Sprintf("https://r223brnpeg.ap-south-1.awsapprunner.com/generate_response/%s?message=%s&timestamp=%d",
 			studentData.CustomerId, message, passedSeconds)
 
 		req, err := http.NewRequest(http.MethodPut, generateURL, nil)
@@ -199,12 +199,67 @@ func InitOrMessage(c *fiber.Ctx) error {
 			})
 		}
 
+		var initResponse map[string]interface{}
+		err = json.Unmarshal(generateRespBody, &initResponse)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
+				Status:         false,
+				DevMessage:     "Failed to unmarshal Init API response: " + err.Error(),
+				DisplayMessage: "Internal Error",
+			})
+		}
+
+		content, ok := initResponse["content"].(string)
+		if !ok {
+			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
+				Status:         false,
+				DevMessage:     "Content not found in Init API response",
+				DisplayMessage: "Internal Error",
+			})
+		}
+
+		tts, err := NewTextToSpeech()
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
+				Status:         false,
+				DevMessage:     "Failed to initialize Text-to-Speech: " + err.Error(),
+				DisplayMessage: "Text-to-Speech initialization failed!",
+			})
+		}
+
+		audioFilePath, err := tts.Speak(content)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
+				Status:         false,
+				DevMessage:     "Failed to generate speech: " + err.Error(),
+				DisplayMessage: "Text-to-Speech generation failed!",
+			})
+		}
+
+		audioData, err := os.ReadFile(audioFilePath)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
+				Status:         false,
+				DevMessage:     "Failed to generate speech: " + err.Error(),
+				DisplayMessage: "Text-to-Speech generation failed!",
+			})
+		}
+
+		audioBase64 := base64.StdEncoding.EncodeToString(audioData)
+
+		return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
+			Status:         true,
+			DevMessage:     "APIs called successfully",
+			DisplayMessage: "Success",
+			Data:           audioBase64,
+		})
+
 		fmt.Println("Generate Response API Response:", string(generateRespBody))
 	}
 
 	return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
-		Status:         true,
-		DevMessage:     "APIs called successfully",
-		DisplayMessage: "Success",
+		Status:         false,
+		DevMessage:     "Failed",
+		DisplayMessage: "Failed",
 	})
 }
