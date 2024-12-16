@@ -47,8 +47,6 @@ func InitOrMessage(c *fiber.Ctx) error {
 
 	if data.Type == "init" {
 
-		// startTime := time.Now() // Record the start time of the init process
-
 		if data.TaskId == nil {
 			return c.Status(fiber.StatusBadRequest).JSON(InitMessageResDto{
 				Status:         false,
@@ -57,8 +55,6 @@ func InitOrMessage(c *fiber.Ctx) error {
 			})
 		}
 
-		// Task retrieval time
-		// taskStart := time.Now()
 		taskEntity, err := task.GetTaskById(*data.TaskId)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(InitMessageResDto{
@@ -67,10 +63,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 				DisplayMessage: "No task found",
 			})
 		}
-		// fmt.Printf("Task retrieval time: %v\n", time.Since(taskStart))
 
-		// API request to Python server
-		// apiStart := time.Now()
 		encodedTaskTopics := url.QueryEscape(taskEntity.TaskTopic)
 		initURL := fmt.Sprintf("%s/init/%s?topic_name=%s", os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId.Hex(), encodedTaskTopics)
 		initPayload := taskEntity.Vocab
@@ -92,10 +85,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 			})
 		}
 		defer initResp.Body.Close()
-		// fmt.Printf("Python API request time: %v\n", time.Since(apiStart))
 
-		// Response parsing
-		// respParseStart := time.Now()
 		initRespBody, err := io.ReadAll(initResp.Body)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -114,10 +104,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 				DisplayMessage: "Internal Error",
 			})
 		}
-		// fmt.Printf("Response parsing time: %v\n", time.Since(respParseStart))
 
-		// Text-to-Speech processing
-		// ttsStart := time.Now()
 		content, ok := initResponse["content"].(string)
 		if !ok {
 			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -128,6 +115,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 		}
 
 		splitText := SplitTextByPunctuation(content)
+
 		tts, err := NewTextToSpeech()
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
@@ -138,6 +126,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 		}
 
 		type ttsResult struct {
+			sequence    int
 			audioBase64 string
 			err         error
 		}
@@ -145,35 +134,34 @@ func InitOrMessage(c *fiber.Ctx) error {
 		resultChan := make(chan ttsResult, len(splitText))
 		var wg sync.WaitGroup
 
-		for _, fragment := range splitText {
+		for index, fragment := range splitText {
 			wg.Add(1)
-			go func(text string) {
+			go func(index int, text string) {
 				defer wg.Done()
 
 				audioFilePath, err := tts.Speak(text)
 				if err != nil {
-					resultChan <- ttsResult{err: err}
+					resultChan <- ttsResult{sequence: index, err: err}
 					return
 				}
 
 				audioData, err := os.ReadFile(audioFilePath)
 				if err != nil {
-					resultChan <- ttsResult{err: err}
+					resultChan <- ttsResult{sequence: index, err: err}
 					return
 				}
 
 				audioBase64 := base64.StdEncoding.EncodeToString(audioData)
-				resultChan <- ttsResult{audioBase64: audioBase64}
-			}(fragment)
+				resultChan <- ttsResult{sequence: index, audioBase64: audioBase64}
+			}(index, fragment)
 		}
 
-		// Close the channel once all goroutines are done
 		go func() {
 			wg.Wait()
 			close(resultChan)
 		}()
 
-		audioBase64Array := []string{}
+		var audioBase64Array []string
 		for result := range resultChan {
 			if result.err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -182,13 +170,10 @@ func InitOrMessage(c *fiber.Ctx) error {
 					DisplayMessage: "Text-to-Speech generation failed!",
 				})
 			}
+
 			audioBase64Array = append(audioBase64Array, result.audioBase64)
 		}
-		// fmt.Printf("Text-to-Speech processing time: %v\n", time.Since(ttsStart))
 
-		// Total time
-		// fmt.Printf("Total init process time: %v\n", time.Since(startTime))
-		//
 		return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
 			Status:         true,
 			DevMessage:     "APIs called successfully",
@@ -277,57 +262,55 @@ func InitOrMessage(c *fiber.Ctx) error {
 			})
 		}
 
-		// Start Text-to-Speech generation timer
-		// ttsStartTime := time.Now()
-
-		type ttsResult struct {
-			audioBase64 string
-			err         error
-		}
-
-		splitText := SplitTextByPunctuation(content)
-		audioBase64Array := []string{}
-		resultChan := make(chan ttsResult, len(splitText))
-		var wg sync.WaitGroup
-
 		tts, err := NewTextToSpeech()
 		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
+			return c.Status(fiber.StatusInternalServerError).JSON(GetTextToSpeechResDto{
 				Status:         false,
 				DevMessage:     "Failed to initialize Text-to-Speech: " + err.Error(),
 				DisplayMessage: "Text-to-Speech initialization failed!",
 			})
 		}
 
-		// Goroutines for each TTS operation
-		for _, fragment := range splitText {
+		// Start Text-to-Speech generation timer
+		// ttsStartTime := time.Now()
+
+		type ttsResult struct {
+			audioBase64 string
+			err         error
+			index       int
+		}
+
+		splitText := SplitTextByPunctuation(content)
+		audioBase64Array := make([]string, len(splitText))
+		resultChan := make(chan ttsResult, len(splitText))
+		var wg sync.WaitGroup
+
+		for i, fragment := range splitText {
 			wg.Add(1)
-			go func(text string) {
+			go func(i int, text string) {
 				defer wg.Done()
 				audioFilePath, err := tts.Speak(text)
 				if err != nil {
-					resultChan <- ttsResult{err: err}
+					resultChan <- ttsResult{err: err, index: i}
 					return
 				}
 
 				audioData, err := os.ReadFile(audioFilePath)
 				if err != nil {
-					resultChan <- ttsResult{err: err}
+					resultChan <- ttsResult{err: err, index: i}
 					return
 				}
 
 				audioBase64 := base64.StdEncoding.EncodeToString(audioData)
-				resultChan <- ttsResult{audioBase64: audioBase64}
-			}(fragment)
+				resultChan <- ttsResult{audioBase64: audioBase64, index: i}
+			}(i, fragment)
 		}
 
-		// Wait for all goroutines to finish
 		go func() {
 			wg.Wait()
 			close(resultChan)
 		}()
 
-		// Collect results
 		for result := range resultChan {
 			if result.err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -336,23 +319,9 @@ func InitOrMessage(c *fiber.Ctx) error {
 					DisplayMessage: "Text-to-Speech generation failed!",
 				})
 			}
-			audioBase64Array = append(audioBase64Array, result.audioBase64)
+			audioBase64Array[result.index] = result.audioBase64
 		}
 
-		// Log time taken for TTS generation
-		// fmt.Printf("Time taken for TTS generation: %s\n", time.Since(ttsStartTime))
-
-		// Log total time taken for the entire process
-		// fmt.Printf("Total time taken: %s\n", time.Since(startTime))
-
-		// Final response with success
-		return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
-			Status:         true,
-			DevMessage:     "APIs called successfully",
-			DisplayMessage: "Success",
-			GeneratedText:  content,
-			Data:           audioBase64Array,
-		})
 	}
 	return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
 		Status:         false,
