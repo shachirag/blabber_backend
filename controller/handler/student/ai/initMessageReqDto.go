@@ -10,8 +10,9 @@ type InitMessageReqDto struct {
 }
 
 type InitMessageResDto struct {
-	Status         bool   `json:"status"`
-	DevMessage     string `json:"devMessage"`
-	DisplayMessage string `json:"displayMessage"`
-	Data           string `json:"data"`
+	Status         bool     `json:"status"`
+	DevMessage     string   `json:"devMessage"`
+	DisplayMessage string   `json:"displayMessage"`
+	GeneratedText  string   `json:"generatedText"`
+	Data           []string `json:"data"`
 }

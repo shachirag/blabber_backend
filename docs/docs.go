@@ -1365,12 +1365,18 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "data": {
-                    "type": "string"
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "devMessage": {
                     "type": "string"
                 },
                 "displayMessage": {
+                    "type": "string"
+                },
+                "generatedText": {
                     "type": "string"
                 },
                 "status": {

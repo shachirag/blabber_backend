@@ -97,10 +97,14 @@ definitions:
   ai.InitMessageResDto:
     properties:
       data:
-        type: string
+        items:
+          type: string
+        type: array
       devMessage:
         type: string
       displayMessage:
+        type: string
+      generatedText:
         type: string
       status:
         type: boolean
