@@ -65,7 +65,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 
 		encodedTaskTopics := url.QueryEscape(taskEntity.TaskTopic)
 
-		initURL := fmt.Sprintf("https://r223brnpeg.ap-south-1.awsapprunner.com/init/%s?topic_name=%s", studentData.CustomerId, encodedTaskTopics)
+		initURL := fmt.Sprintf("%s/init/%s?topic_name=%s", os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId, encodedTaskTopics)
 		initPayload := taskEntity.Vocab
 		initBody, err := json.Marshal(initPayload)
 		if err != nil {
@@ -94,7 +94,6 @@ func InitOrMessage(c *fiber.Ctx) error {
 				DisplayMessage: "Internal Error",
 			})
 		}
-		fmt.Println("Init API Response:", string(initRespBody))
 
 		var initResponse map[string]interface{}
 		err = json.Unmarshal(initRespBody, &initResponse)
@@ -181,8 +180,8 @@ func InitOrMessage(c *fiber.Ctx) error {
 			passedSeconds = *data.PassesSeconds
 		}
 
-		generateURL := fmt.Sprintf("https://r223brnpeg.ap-south-1.awsapprunner.com/generate_response/%s?message=%s&timestamp=%d",
-			studentData.CustomerId, encodedMessage, passedSeconds)
+		generateURL := fmt.Sprintf("%s/generate_response/%s?message=%s&timestamp=%d",
+			os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId, encodedMessage, passedSeconds)
 		req, err := http.NewRequest(http.MethodPut, generateURL, nil)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -220,8 +219,6 @@ func InitOrMessage(c *fiber.Ctx) error {
 				DisplayMessage: "Internal Error",
 			})
 		}
-
-		fmt.Println("Generate Response API Response:", generateResponse)
 
 		content, ok := generateResponse["content"].(string)
 		if !ok {
