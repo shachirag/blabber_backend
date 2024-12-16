@@ -72,7 +72,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 		// API request to Python server
 		// apiStart := time.Now()
 		encodedTaskTopics := url.QueryEscape(taskEntity.TaskTopic)
-		initURL := fmt.Sprintf("%s/init/%s?topic_name=%s", os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId, encodedTaskTopics)
+		initURL := fmt.Sprintf("%s/init/%s?topic_name=%s", os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId.Hex(), encodedTaskTopics)
 		initPayload := taskEntity.Vocab
 		initBody, err := json.Marshal(initPayload)
 		if err != nil {
@@ -224,7 +224,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 			passedSeconds = *data.PassesSeconds
 		}
 
-		generateURL := fmt.Sprintf("%s/generate_response/%s?message=%s&timestamp=%d", os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId, encodedMessage, passedSeconds)
+		generateURL := fmt.Sprintf("%s/generate_response/%s?message=%s&timestamp=%d", os.Getenv("PYTHON_SERVER_URL"), studentData.CustomerId.Hex(), encodedMessage, passedSeconds)
 		req, err := http.NewRequest(http.MethodPut, generateURL, nil)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
