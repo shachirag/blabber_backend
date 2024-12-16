@@ -1129,6 +1129,34 @@ paths:
       summary: home page
       tags:
       - students
+  /api/student/init-message:
+    post:
+      consumes:
+      - application/json
+      description: Init Message
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add class
+        in: body
+        name: teacher
+        required: true
+        schema:
+          $ref: '#/definitions/ai.InitMessageReqDto'
+      produces:
+      - application/json
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ai.InitMessageResDto'
+      summary: Init Message
+      tags:
+      - teacher
   /api/task-topics:
     get:
       consumes:

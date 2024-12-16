@@ -548,6 +548,48 @@
                 }
             }
         },
+        "/api/student/init-message": {
+            "post": {
+                "description": "Init Message",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json",
+                    "application/json"
+                ],
+                "tags": [
+                    "teacher"
+                ],
+                "summary": "Init Message",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add class",
+                        "name": "teacher",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/ai.InitMessageReqDto"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/ai.InitMessageResDto"
+                        }
+                    }
+                }
+            }
+        },
         "/api/task-topics": {
             "get": {
                 "description": "Retrieve all task topics data",

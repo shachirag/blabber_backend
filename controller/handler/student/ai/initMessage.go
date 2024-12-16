@@ -25,7 +25,7 @@ import (
 // @Param teacher body InitMessageReqDto true "add class"
 // @Produce json
 // @Success 200 {object} InitMessageResDto
-// @Router /api/teacher/add-class [post]
+// @Router /api/student/init-message [post]
 func InitOrMessage(c *fiber.Ctx) error {
 	var (
 		data InitMessageReqDto
