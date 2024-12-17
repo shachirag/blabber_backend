@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"sort"
 	"strings"
 	"sync"
 
@@ -161,7 +162,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 			close(resultChan)
 		}()
 
-		var audioBase64Array []string
+		var audioResults []ttsResult
 		for result := range resultChan {
 			if result.err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -170,7 +171,17 @@ func InitOrMessage(c *fiber.Ctx) error {
 					DisplayMessage: "Text-to-Speech generation failed!",
 				})
 			}
+			audioResults = append(audioResults, result)
+		}
 
+		// Sort results by sequence
+		sort.Slice(audioResults, func(i, j int) bool {
+			return audioResults[i].sequence < audioResults[j].sequence
+		})
+
+		// Extract base64 audio into an ordered array
+		var audioBase64Array []string
+		for _, result := range audioResults {
 			audioBase64Array = append(audioBase64Array, result.audioBase64)
 		}
 
@@ -313,7 +324,7 @@ func InitOrMessage(c *fiber.Ctx) error {
 			close(resultChan)
 		}()
 
-		var audioBase64Array []string
+		var audioResults []ttsResult
 		for result := range resultChan {
 			if result.err != nil {
 				return c.Status(fiber.StatusInternalServerError).JSON(InitMessageResDto{
@@ -322,7 +333,17 @@ func InitOrMessage(c *fiber.Ctx) error {
 					DisplayMessage: "Text-to-Speech generation failed!",
 				})
 			}
+			audioResults = append(audioResults, result)
+		}
 
+		// Sort results by sequence
+		sort.Slice(audioResults, func(i, j int) bool {
+			return audioResults[i].sequence < audioResults[j].sequence
+		})
+
+		// Extract base64 audio into an ordered array
+		var audioBase64Array []string
+		for _, result := range audioResults {
 			audioBase64Array = append(audioBase64Array, result.audioBase64)
 		}
 		return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
