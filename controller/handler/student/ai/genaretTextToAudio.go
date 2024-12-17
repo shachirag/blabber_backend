@@ -248,20 +248,11 @@ func (tts *TextToSpeech) Speak(text string) (string, error) {
 		return "", fmt.Errorf("received non-200 response: %v", resp.Status)
 	}
 
-	audioFilePath := filepath.Join(tts.SpeakingDir, fmt.Sprintf("output_%d.mp3", tts.Counter))
-
-	file, err := os.Create(audioFilePath)
+	// Read the response body
+	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", fmt.Errorf("failed to create file: %v", err)
-	}
-	defer file.Close()
-
-	_, err = io.Copy(file, resp.Body)
-	if err != nil {
-		return "", fmt.Errorf("failed to save audio file: %v", err)
+		return "", fmt.Errorf("failed to read response body: %v", err)
 	}
 
-	tts.Counter++
-
-	return audioFilePath, nil
+	return string(bodyBytes), nil
 }

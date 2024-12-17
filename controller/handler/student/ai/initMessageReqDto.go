@@ -16,3 +16,7 @@ type InitMessageResDto struct {
 	GeneratedText  string   `json:"generatedText"`
 	Data           []string `json:"data"`
 }
+
+type InitMessageModel struct {
+	Type string `json:"type"`
+}
