@@ -58,6 +58,7 @@ func FetchVocabs(c *fiber.Ctx) error {
 
 		vocabsData = append(vocabsData, VocabsData{
 			Topic:  vocabData.Topic,
+			Image:  vocabData.Image,
 			Vocabs: vocabs,
 		})
 	}
