@@ -9,7 +9,6 @@ import (
 	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
 	homeData "blabber/controller/handler/student/home/homeData"
 	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
-	"blabber/controller/handler/student/tasks"
 	addClass "blabber/controller/handler/teacher/classes/add"
 	classDetail "blabber/controller/handler/teacher/classes/classDetail"
 	deleteClass "blabber/controller/handler/teacher/classes/delete"
@@ -41,7 +40,7 @@ import (
 func AuthRouter(app *fiber.App) {
 	app.Static("/", "./public")
 	app.Get("health", controller.HealthCheck)
-	app.Get("add-vocabulary", tasks.AddVocabsInDatabase)
+	// app.Get("add-vocabulary", tasks.AddVocabsInDatabase)
 
 	// common apis
 	api := app.Group("/api")

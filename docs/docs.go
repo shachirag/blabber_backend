@@ -1347,6 +1347,9 @@ const docTemplate = `{
         "ai.InitMessageReqDto": {
             "type": "object",
             "properties": {
+                "conversationDone": {
+                    "type": "boolean"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -1364,6 +1367,9 @@ const docTemplate = `{
         "ai.InitMessageResDto": {
             "type": "object",
             "properties": {
+                "conversationDone": {
+                    "type": "boolean"
+                },
                 "data": {
                     "type": "array",
                     "items": {
@@ -1879,6 +1885,9 @@ const docTemplate = `{
         "getallvocabs.VocabsData": {
             "type": "object",
             "properties": {
+                "image": {
+                    "type": "string"
+                },
                 "topic": {
                     "type": "string"
                 },

@@ -7,6 +7,7 @@ import (
 type VocabEntity struct {
 	ID         primitive.ObjectID `bson:"_id"`
 	Topic      string             `bson:"topic"`
+	Image      string             `bson:"image"`
 	Vocabulary []Vocabulary       `bson:"vocabulary"`
 }
 

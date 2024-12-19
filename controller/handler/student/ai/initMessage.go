@@ -238,11 +238,12 @@ func MessageHandler(c *fiber.Ctx, data InitMessageReqDto) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(InitMessageResDto{
-		Status:         true,
-		DevMessage:     "APIs called successfully",
-		DisplayMessage: "Success",
-		GeneratedText:  content,
-		Data:           audioBase64Array,
+		Status:           true,
+		DevMessage:       "APIs called successfully",
+		DisplayMessage:   "Success",
+		GeneratedText:    content,
+		ConversationDone: data.ConversationDone,
+		Data:             audioBase64Array,
 	})
 }
 

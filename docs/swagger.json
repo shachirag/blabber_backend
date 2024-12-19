@@ -1341,6 +1341,9 @@
         "ai.InitMessageReqDto": {
             "type": "object",
             "properties": {
+                "conversationDone": {
+                    "type": "boolean"
+                },
                 "message": {
                     "type": "string"
                 },
@@ -1358,6 +1361,9 @@
         "ai.InitMessageResDto": {
             "type": "object",
             "properties": {
+                "conversationDone": {
+                    "type": "boolean"
+                },
                 "data": {
                     "type": "array",
                     "items": {
@@ -1873,6 +1879,9 @@
         "getallvocabs.VocabsData": {
             "type": "object",
             "properties": {
+                "image": {
+                    "type": "string"
+                },
                 "topic": {
                     "type": "string"
                 },
