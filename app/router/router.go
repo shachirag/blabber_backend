@@ -4,6 +4,7 @@ import (
 	middleware "blabber/app/router/middleware"
 	controller "blabber/controller"
 	"blabber/controller/handler/student/ai"
+	"blabber/controller/handler"
 	aiData "blabber/controller/handler/student/home"
 	completeTask "blabber/controller/handler/student/home/completeTask"
 	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
@@ -40,7 +41,7 @@ import (
 func AuthRouter(app *fiber.App) {
 	app.Static("/", "./public")
 	app.Get("health", controller.HealthCheck)
-	// app.Get("add-vocabulary", tasks.AddVocabsInDatabase)
+	app.Post("add-students-teacher", handlers.AddTeacherStudentsFromExcelData)
 
 	// common apis
 	api := app.Group("/api")
