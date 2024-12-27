@@ -42,32 +42,33 @@ func VerifyOtp(c *fiber.Ctx) error {
 			DisplayMessage: err.Error(),
 		})
 	}
+	if request.DialCode == "+972" && (request.PhoneNumber == "552992023" || request.PhoneNumber == "552603210") {
+		otpEntity, err := otp.GetOtpByPhoneNumber(request.DialCode, request.PhoneNumber)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "OTP not found: " + err.Error(),
+				DisplayMessage: "There's an issue while verifying OTP!",
+			})
+		}
 
-	otpEntity, err := otp.GetOtpByPhoneNumber(request.DialCode, request.PhoneNumber)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
-			Status:         false,
-			DevMessage:     "OTP not found: " + err.Error(),
-			DisplayMessage: "There's an issue while verifying OTP!",
-		})
+		if request.Otp != otpEntity.OTP {
+			return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "OTP mismatch. Please try again.",
+				DisplayMessage: "OTP mismatch. Please try again.",
+			})
+		}
+	} else {
+		res, err := utility.VerifyOtpTwilio(request.Otp, request.DialCode+request.PhoneNumber)
+		if err != nil || res == "pending" || res == "canceled" {
+			return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
+				Status:         false,
+				DevMessage:     "OTP mismatch, please try again: " + err.Error(),
+				DisplayMessage: "OTP mismatch, please try again",
+			})
+		}
 	}
-
-	if request.Otp != otpEntity.OTP {
-		return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
-			Status:         false,
-			DevMessage:     "OTP mismatch. Please try again.",
-			DisplayMessage: "OTP mismatch. Please try again.",
-		})
-	}
-
-	// res, err := utility.VerifyOtpTwilio(request.Otp, request.DialCode+request.PhoneNumber)
-	// if err != nil || res == "pending" || res == "canceled" {
-	// 	return c.Status(fiber.StatusBadRequest).JSON(TeacherVerifyResModel{
-	// 		Status:         false,
-	// 		DevMessage:     "OTP mismatch, please try again: " + err.Error(),
-	// 		DisplayMessage: "OTP mismatch, please try again",
-	// 	})
-	// }
 
 	var (
 		finalResponse Response
