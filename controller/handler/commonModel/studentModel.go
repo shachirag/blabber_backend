@@ -32,7 +32,7 @@ type AssignedTeacher struct {
 func StudentEntityToModel(entity *studentEntity.Student) *StudentModel {
 
 	isImagePasswordPresent := false
-	if entity.ProfileImage != "" && entity.Password != "" {
+	if entity.Password != "" {
 		isImagePasswordPresent = true
 	}
 

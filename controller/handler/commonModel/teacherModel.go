@@ -28,7 +28,7 @@ type Phone struct {
 func TeacherEntityToModel(entity *teacherEntity.Teacher) *TeacherModel {
 
 	isImagePasswordPresent := false
-	if entity.ProfileImage != "" && entity.Password != "" {
+	if entity.Password != "" {
 		isImagePasswordPresent = true
 	}
 

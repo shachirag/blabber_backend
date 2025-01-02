@@ -40,45 +40,39 @@ func AddImagePassword(c *fiber.Ctx) error {
 
 	form, err := c.MultipartForm()
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(AddImagePassordResDto{
-			Status:         false,
-			DevMessage:     "Failed to open file: " + err.Error(),
-			DisplayMessage: "Invalid Request",
-		})
-	}
+		profileImage = ""
+	} else {
+		profileFiles := form.File["newProfileImage"]
 
-	profileFiles := form.File["newProfileImage"]
-	if len(profileFiles) == 0 {
-		return c.Status(fiber.StatusBadRequest).JSON(AddImagePassordResDto{
-			Status:         false,
-			DevMessage:     "Image is required",
-			DisplayMessage: "Image is required",
-		})
-	}
+		if len(profileFiles) > 0 {
+			formFile := profileFiles[0]
+			file, err := formFile.Open()
+			if err != nil {
+				return c.Status(fiber.StatusBadRequest).JSON(AddImagePassordResDto{
+					Status:         false,
+					DevMessage:     "failed to upload image to S3: " + err.Error(),
+					DisplayMessage: "failed to upload image",
+				})
+			}
 
-	for _, formFile := range profileFiles {
-		file, err := formFile.Open()
-		if err != nil {
-			return c.Status(fiber.StatusBadRequest).JSON(AddImagePassordResDto{
-				Status:         false,
-				DevMessage:     "failed to upload image to s3: " + err.Error(),
-				DisplayMessage: "failed to upload image",
-			})
+			defer file.Close()
+
+			id := primitive.NewObjectID()
+			fileName := fmt.Sprintf("profile/%v-pic-%s", id.Hex(), formFile.Filename)
+
+			profileImageImageUrl, err := utility.UploadToS3(fileName, file)
+			if err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(AddImagePassordResDto{
+					Status:         false,
+					DevMessage:     "failed to upload image to S3: " + err.Error(),
+					DisplayMessage: "failed to upload image",
+				})
+			}
+
+			profileImage = profileImageImageUrl
+		} else {
+			profileImage = ""
 		}
-
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("profile/%v-pic-%s", id.Hex(), formFile.Filename)
-
-		profileImageImageUrl, err := utility.UploadToS3(fileName, file)
-		if err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(AddImagePassordResDto{
-				Status:         false,
-				DevMessage:     "failed to upload image to s3: " + err.Error(),
-				DisplayMessage: "failed to upload image",
-			})
-		}
-
-		profileImage = profileImageImageUrl
 	}
 
 	hashedNewPassword, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
