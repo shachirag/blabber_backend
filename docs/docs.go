@@ -443,6 +443,48 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/student/add-complaint": {
+            "post": {
+                "description": "Add complaint",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json",
+                    "application/json"
+                ],
+                "tags": [
+                    "student"
+                ],
+                "summary": "Add complaint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authentication header",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "description": "add complaint",
+                        "name": "student",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/tasks.AddComplaintReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/tasks.AddComplaintRes"
+                        }
+                    }
+                }
+            }
+        },
         "/api/student/complete-task": {
             "put": {
                 "description": "Update task",
@@ -2243,6 +2285,31 @@ const docTemplate = `{
                         "$ref": "#/definitions/taskTopicsListing.TaskTopicsRes"
                     }
                 },
+                "devMessage": {
+                    "type": "string"
+                },
+                "displayMessage": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "tasks.AddComplaintReq": {
+            "type": "object",
+            "properties": {
+                "complaint": {
+                    "type": "string"
+                },
+                "taskId": {
+                    "type": "string"
+                }
+            }
+        },
+        "tasks.AddComplaintRes": {
+            "type": "object",
+            "properties": {
                 "devMessage": {
                     "type": "string"
                 },

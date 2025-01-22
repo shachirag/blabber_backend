@@ -4,6 +4,7 @@ import (
 	middleware "blabber/app/router/middleware"
 	controller "blabber/controller"
 	"blabber/controller/handler/student/ai"
+	"blabber/controller/handler/student/tasks"
 	"blabber/controller/handler"
 	aiData "blabber/controller/handler/student/home"
 	completeTask "blabber/controller/handler/student/home/completeTask"
@@ -97,5 +98,6 @@ func AuthRouter(app *fiber.App) {
 	student.Get("get-home-data", homeData.FetchHomeData)
 	student.Put("complete-task", completeTask.UpdateStudentTaskStatus)
 	student.Post("init-message", ai.InitOrMessage)
+	student.Post("add-complaint", tasks.AddComplaint)
 
 }

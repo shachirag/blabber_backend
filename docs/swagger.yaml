@@ -674,6 +674,22 @@ definitions:
       status:
         type: boolean
     type: object
+  tasks.AddComplaintReq:
+    properties:
+      complaint:
+        type: string
+      taskId:
+        type: string
+    type: object
+  tasks.AddComplaintRes:
+    properties:
+      devMessage:
+        type: string
+      displayMessage:
+        type: string
+      status:
+        type: boolean
+    type: object
   teacherAuth.TeacherLoginReqModel:
     properties:
       dialCode:
@@ -1066,6 +1082,34 @@ paths:
       summary: login with password
       tags:
       - common apis for student and teacher
+  /api/student/add-complaint:
+    post:
+      consumes:
+      - application/json
+      description: Add complaint
+      parameters:
+      - description: Authentication header
+        in: header
+        name: Authorization
+        required: true
+        type: string
+      - description: add complaint
+        in: body
+        name: student
+        required: true
+        schema:
+          $ref: '#/definitions/tasks.AddComplaintReq'
+      produces:
+      - application/json
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/tasks.AddComplaintRes'
+      summary: Add complaint
+      tags:
+      - student
   /api/student/complete-task:
     put:
       consumes:
