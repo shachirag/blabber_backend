@@ -30,7 +30,7 @@ steps:
 
 - task: Docker@2
   inputs:
-    repository: '$(AWS_ECR_IMAGE_URI_PROD)'
+    repository: '$(AWS_ECR_IMAGE_URI)'
     command: 'build'
     Dockerfile: '$(System.DefaultWorkingDirectory)/Dockerfile'
     buildContext: '$(System.DefaultWorkingDirectory)'
@@ -38,12 +38,12 @@ steps:
 - task: ECRPushImage@1
   inputs:
     awsCredentials: 'Blabber_Ecr_Access'
-    regionName: eu-central-1
+    regionName: ap-south-1
     imageSource: 'imagename'
-    sourceImageName: $(AWS_ECR_IMAGE_URI_PROD)
+    sourceImageName: $(AWS_ECR_IMAGE_URI)
     sourceImageTag: $(Build.BuildId)
     pushTag: $(Build.BuildId)
-    repositoryName: $(AWS_ECR_REPOSITORY_NAME_PROD)
+    repositoryName: $(AWS_ECR_REPOSITORY_NAME)
 
 
 
