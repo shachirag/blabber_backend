@@ -37,6 +37,7 @@ func SetupAndRunApp() error {
 	app := fiber.New(fiber.Config{
 		BodyLimit: 16 * 1024 * 1024,
 	})
+	// app.Use(limiter.New())
 
 	// middlewares
 
@@ -45,6 +46,15 @@ func SetupAndRunApp() error {
 	app.Use(logger.New(logger.Config{
 		Format: "[${ip}]:${port} ${status} - ${method} ${path} ${latency}\n",
 	}))
+
+	// app.Use(limiter.New(limiter.Config{
+	// 	Max:        5,
+	// 	Expiration: 2 * time.Minute,
+	// 	KeyGenerator: func(c *fiber.Ctx) string {
+	// 		return c.IP()
+	// 	},
+	// }))
+
 	// Setup routes
 	router.AuthRouter(app)
 

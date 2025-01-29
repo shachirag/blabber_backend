@@ -1,6 +1,7 @@
 package middleWare
 
 import (
+	"log"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -9,14 +10,18 @@ import (
 
 func RateLimitMiddleware() fiber.Handler {
 	return limiter.New(limiter.Config{
-		Max:        5,  
-		Expiration: 30 * time.Second,
+		Max:        5,
+		Expiration: 2 * time.Minute,
 		KeyGenerator: func(c *fiber.Ctx) string {
-			return c.IP() 
+			ip := c.IP()
+			log.Println("Request from IP:", ip)
+			return ip
 		},
 		LimitReached: func(c *fiber.Ctx) error {
+			ip := c.IP()
+			log.Println("Rate limit exceeded for IP:", ip)
 			return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
-				"error": "Too many requests from this IP. Please try again after 20 minutes.",
+				"error": "Too many requests from this IP. Please try again after 2 minutes.",
 			})
 		},
 	})
