@@ -45,10 +45,12 @@ func AuthRouter(app *fiber.App) {
 	app.Get("health", controller.HealthCheck)
 
 	app.Post("add-students-teacher", handlers.AddTeacherStudentsFromExcelData)
-
-	// common apis
 	rateLimitMiddleware := middleware.RateLimitMiddleware()
-	api := app.Group("/api", rateLimitMiddleware)
+
+	app.Use(rateLimitMiddleware)
+
+	// common api
+	api := app.Group("/api")
 	// api.Use(middleware.RateLimitMiddleware())
 	api.Post("login", teacherAuth.Login)
 	api.Post("verifyOtp", verifyOtp.VerifyOtp)
