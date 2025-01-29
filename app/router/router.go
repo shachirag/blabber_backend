@@ -3,14 +3,14 @@ package router
 import (
 	middleware "blabber/app/router/middleware"
 	controller "blabber/controller"
+	handlers "blabber/controller/handler"
 	"blabber/controller/handler/student/ai"
-	"blabber/controller/handler/student/tasks"
-	"blabber/controller/handler"
 	aiData "blabber/controller/handler/student/home"
 	completeTask "blabber/controller/handler/student/home/completeTask"
 	getCalenderData "blabber/controller/handler/student/home/getCalenderData"
 	homeData "blabber/controller/handler/student/home/homeData"
 	upcommingTasks "blabber/controller/handler/student/home/upcommingTasks"
+	"blabber/controller/handler/student/tasks"
 	addClass "blabber/controller/handler/teacher/classes/add"
 	classDetail "blabber/controller/handler/teacher/classes/classDetail"
 	deleteClass "blabber/controller/handler/teacher/classes/delete"
@@ -41,7 +41,9 @@ import (
 
 func AuthRouter(app *fiber.App) {
 	app.Static("/", "./public")
+
 	app.Get("health", controller.HealthCheck)
+	app.Use(middleware.RateLimitMiddleware())
 	app.Post("add-students-teacher", handlers.AddTeacherStudentsFromExcelData)
 
 	// common apis
