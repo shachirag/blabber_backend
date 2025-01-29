@@ -2,23 +2,22 @@ package middleWare
 
 import (
 	"log"
-	"strings"
+	"net"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 )
 
-func getUserIP(c *fiber.Ctx) string {
+func GetIP(c *fiber.Ctx) string {
+	r := c.Request()
 
-	xForwardedFor := c.Get("X-Forwarded-For")
-	if xForwardedFor != "" {
-
-		ips := strings.Split(xForwardedFor, ",")
-		return strings.TrimSpace(ips[0])
+	if ipProxy := r.Header.Peek("X-Forwarded-For"); len(ipProxy) > 0 {
+		return string(ipProxy)
 	}
 
-	return c.IP()
+	ip, _, _ := net.SplitHostPort(c.Context().RemoteAddr().String())
+	return ip
 }
 
 func RateLimitMiddleware() fiber.Handler {
@@ -26,7 +25,7 @@ func RateLimitMiddleware() fiber.Handler {
 		Max:        5,
 		Expiration: 2 * time.Minute,
 		KeyGenerator: func(c *fiber.Ctx) string {
-			ip := getUserIP(c)
+			ip := GetIP(c)
 			log.Println("Request from IP:", ip)
 			return ip
 		},
