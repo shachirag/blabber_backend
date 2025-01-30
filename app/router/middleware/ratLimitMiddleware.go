@@ -33,7 +33,9 @@ func RateLimitMiddleware() fiber.Handler {
 			ip := c.IP()
 			log.Println("Rate limit exceeded for IP:", ip)
 			return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
-				"error": "Too many requests from this IP. Please try again after 2 minutes.",
+				"status":         false,
+				"devMessage":     "Too many requests from this IP. Please try again after 2 minutes.",
+				"displayMessage": "Too many requests from this IP. Please try again after 2 minutes.",
 			})
 		},
 	})
